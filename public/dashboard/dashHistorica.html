@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Análise Histórica</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS padrão do projeto + CSS exclusivo desta dashboard (nesta ordem) -->
+    <link rel="stylesheet" href="./../css/dashboards.css">
+    <link rel="stylesheet" href="./../css/dashhist.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+</head>
+
+<body onload="/*validarSessao();*/ inicializarHistorico()">
+    <div class="layout-aplicacao">
+
+        <aside class="barra-lateral">
+            <div class="area-marca">
+                <img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo">
+            </div>
+
+            <nav class="menu-lateral">
+                <a href="cardsAdmin.html" class="item-menu">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Servidores</span>
+                </a>
+
+                <a href="dashHistorica.html" class="item-menu ativo">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Análise Histórica</span>
+                </a>
+
+
+                <a href="#" class="item-menu" onclick="abrirModalCadastro(event)">
+                    <i class="fa-solid fa-server"></i>
+                    <span>Cadastrar Nova Máquina</span>
+                </a>
+
+                <a href="info_contato.html" class="item-menu ativo">
+                    <i class="fa-solid fa-address-book"></i>
+                    <span>Informações de Contato</span>
+                </a>
+
+                <a href="cadastroUser.html" class="item-menu">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Cadastrar Novo Usuário</span>
+                </a>
+            </nav>          
+
+            <div class="rodape-lateral">
+                <div class="linha-rodape"></div>
+                <p>
+                    Encontrou alguma irregularidade?
+                    <a href="https://spotsystemmonitoring.atlassian.net/jira/software/form/f4f1029a-17f9-4b6a-bf14-4c41de5b8d0c?atlOrigin=eyJpIjoiNmZjOWIyNjVlYTVhNDA1NmI1NTEwMzkxNjYyNmI4MDciLCJwIjoiaiJ9"
+                        target="_blank" style="color: #D1D5DB;">
+                        Clique aqui
+                    </a>
+                    e informe nossa equipe.
+                </p>
+            </div>
+        </aside>
+
+        <main class="conteudo-principal">
+
+            <header class="cabecalho-superior">
+                <nav class="navegacao-cabecalho">
+                    
+                    <a href="#" class="aba-navegacao activa">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Análise Histórica</span>
+                    </a>
+                </nav>
+
+                <div class="perfil-usuario">
+                    <div class="avatar-usuario">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
+
+                    <div class="menu-dropdown-usuario" id="menu-dropdown-usuario">
+                        <a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="corpo-painel">
+
+                <div class="cabecalho-dashboard hist-cabecalho">
+                    <div>
+                        <div class="linha-destaque"></div>
+                        <h2>Análise Histórica de Desempenho e Confiabilidade</h2>
+                        <p>Compare turnos, componentes e servidores para planejar manutenções e reduzir falhas
+                            recorrentes.</p>
+                    </div>
+                    <button class="btn-baixar" onclick="window.print()">
+                        <i class="fa-solid fa-download"></i> Baixar relatório
+                    </button>
+                </div>
+
+                <div class="aviso-erro-hist" id="aviso-erro"></div>
+
+                <section class="faixa-atualizacao">
+                    <div>
+                        <b>Atualização dos dados</b>
+                        Esta dashboard não é em tempo real. Os dados são atualizados apenas pelos relatórios:
+                        <strong>diário</strong>, todos os dias às <strong>07h00</strong> (últimas 24h), e
+                        <strong>semanal</strong>, às <strong>segundas-feiras às 08h00</strong> (últimos 7 dias).
+                    </div>
+                    <div>
+                        <b>Período analisado</b>
+                        <span id="txt-periodo">Carregando...</span>
+                    </div>
+                    <div>
+                        <b>Última geração</b>
+                        <span id="txt-geracao">Carregando...</span>
+                    </div>
+                </section>
+
+                <section class="secao-kpi-metricas" id="kpis"></section>
+
+                <!-- 1 · DESEMPENHO -->
+                <div class="hist-secao"><em>1</em>
+                    <h3>Desempenho · quando os recursos são mais usados?</h3>
+                </div>
+
+                <div class="grade-2-1">
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <div>
+                                    <h3>Desempenho por turno</h3>
+                                    <span class="subtitulo-painel">Consumo médio por componente</span>
+                                </div>
+                            </div>
+                            <div class="grupo-filtros">
+                                <div class="filtros-grafico">
+                                    <button class="btn-filtro ativo" data-turno-periodo="24h">Últimas 24h</button>
+                                    <button class="btn-filtro" data-turno-periodo="7d">7 dias</button>
+                                </div>
+                                <div class="filtros-grafico">
+                                    <button class="btn-filtro ativo" data-turno-metrica="todos">Todos</button>
+                                    <button class="btn-filtro" data-turno-metrica="cpu">CPU</button>
+                                    <button class="btn-filtro" data-turno-metrica="ram">RAM</button>
+                                    <button class="btn-filtro" data-turno-metrica="disco">Disco</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="area-grafico"><canvas id="grafico-turno"></canvas></div>
+                        <div class="chamada-turno">
+                            <i class="fa-solid fa-lightbulb" style="color:#8B5CF6"></i>
+                            <span id="txt-turno-atencao">Sem dados no período.</span>
+                        </div>
+                    </div>
+
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-bell"></i>
+                                <div>
+                                    <h3>Componentes com mais alertas</h3>
+                                    <span class="subtitulo-painel">Distribuição no período</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rosca-wrap">
+                            <canvas id="grafico-rosca"></canvas>
+                            <div class="rosca-centro"><b id="total-rosca">0</b>alertas</div>
+                        </div>
+                        <div class="legenda-rosca" id="legenda-rosca"></div>
+                    </div>
+                </div>
+
+                <!-- 2 · CONFIABILIDADE -->
+                <div class="hist-secao"><em>2</em>
+                    <h3>Confiabilidade · o que falha mais e demora mais para voltar?</h3>
+                </div>
+
+                <div class="grade-2-1">
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <div>
+                                    <h3>Alertas no período</h3>
+                                    <span class="subtitulo-painel">Evolução diária por gravidade</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="area-grafico"><canvas id="grafico-linha"></canvas></div>
+                    </div>
+
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <h3>Resumo do período</h3>
+                            </div>
+                        </div>
+                        <div class="resumo-periodo" id="resumo-periodo"></div>
+                    </div>
+                </div>
+
+                <div class="grade-1-1">
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-clock"></i>
+                                <div>
+                                    <h3>Tempo médio de recuperação por componente</h3>
+                                    <span class="subtitulo-painel" id="sub-tmr-comp">Linha tracejada = média geral</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tmr-componentes"></div>
+                    </div>
+
+                    <div class="cartao-painel-secundario">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-server"></i>
+                                <div>
+                                    <h3>Tempo médio de recuperação por servidor</h3>
+                                    <span class="subtitulo-painel" id="sub-tmr-srv">Linha tracejada = média geral</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tmr-servidores"></div>
+                        <div class="legenda-tmr">
+                            <span class="etiqueta-estado etiqueta-normal">≤ 12 min</span>
+                            <span class="etiqueta-estado etiqueta-atencao">13–18 min</span>
+                            <span class="etiqueta-estado etiqueta-critica">&gt; 18 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cartao-painel-secundario">
+                    <div class="cabecalho-painel-item">
+                        <div class="titulo-painel-item">
+                            <i class="fa-solid fa-server"></i>
+                            <div>
+                                <h3>Servidores com maior recorrência de alertas</h3>
+                                <span class="subtitulo-painel">Cruzamento servidor × componente · quanto mais escuro,
+                                    mais alertas</span>
+                            </div>
+                        </div>
+                        <div class="filtros-grafico">
+                            <button class="btn-filtro" data-tabela-periodo="24h">Últimas 24h</button>
+                            <button class="btn-filtro ativo" data-tabela-periodo="7d">7 dias</button>
+                        </div>
+                    </div>
+                    <table class="tabela-hist">
+                        <thead>
+                            <tr>
+                                <th>Servidor</th>
+                                <th>CPU</th>
+                                <th>Memória RAM</th>
+                                <th>Disco</th>
+                                <th>Total de alertas</th>
+                                <th>Tempo médio de recuperação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-servidores"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashHistorica.js"></script>
+</body>
+
+</html>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPOT | Monitoramento de Memória RAM</title>
+    <title>SPOT | Memória RAM</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,13 +105,7 @@
             <div class="corpo-painel corpo-painel-ram">
 
                 <div class="cabecalho-dashboard cabecalho-dashboard-ram">
-                    <div class="cabecalho-ram-titulo">
-                        <h2 id="titulo-maquina-ram">Memória RAM - Máquina --</h2>
-                    </div>
-                    <a href="dashboardAdmin.html" id="btn-voltar-visao-geral" class="btn-voltar-servidor">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Voltar para visão geral</span>
-                    </a>
+                    <h2 id="titulo-maquina-ram">Memória RAM · Máquina --</h2>
                 </div>
 
                 <section class="ram-bloco-superior">
@@ -120,24 +114,23 @@
                         <div class="cabecalho-painel-item cabecalho-painel-empilhado">
                             <div class="titulo-painel-item">
                                 <i class="fa-solid fa-chart-area"></i>
-                                <h3>Composição da Memória RAM (GB)</h3>
+                                <h3>Memória RAM (GB)</h3>
                             </div>
-                            <div class="controles-grafico">
-                                <div class="filtros-grafico" role="group" aria-label="Filtrar composição de memória RAM">
-                                    <button type="button" class="btn-filtro ativo" data-filtro="todos"
-                                        onclick="filtrarComposicaoRam('todos', this)">Todos</button>
-                                    <button type="button" class="btn-filtro" data-filtro="usada"
-                                        onclick="filtrarComposicaoRam('usada', this)">Usada</button>
-                                    <button type="button" class="btn-filtro" data-filtro="disponivel"
-                                        onclick="filtrarComposicaoRam('disponivel', this)">Disponível</button>
-                                    <button type="button" class="btn-filtro" data-filtro="cache"
-                                        onclick="filtrarComposicaoRam('cache', this)">Cache</button>
-                                </div>
-                                <div class="legenda-grafico">
-                                    <span id="legenda-ram-usada"><span class="ponto-legenda ponto-ram-usada"></span> Usada</span>
-                                    <span id="legenda-ram-disponivel"><span class="ponto-legenda ponto-ram-disponivel"></span> Disponível</span>
-                                    <span id="legenda-ram-cache"><span class="ponto-legenda ponto-ram-cache"></span> Cache</span>
-                                </div>
+                            <div class="filtros-grafico" role="group" aria-label="Filtrar composição de memória RAM">
+                                <button type="button" class="btn-filtro ativo" data-filtro="todos"
+                                    onclick="filtrarComposicaoRam('todos', this)">Todos</button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="usada"
+                                    onclick="filtrarComposicaoRam('usada', this)">
+                                    <span class="ponto-legenda ponto-ram-usada"></span>Usada
+                                </button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="disponivel"
+                                    onclick="filtrarComposicaoRam('disponivel', this)">
+                                    <span class="ponto-legenda ponto-ram-disponivel"></span>Disponível
+                                </button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="cache"
+                                    onclick="filtrarComposicaoRam('cache', this)">
+                                    <span class="ponto-legenda ponto-ram-cache"></span>Cache
+                                </button>
                             </div>
                         </div>
                         <div class="area-grafico area-grafico-ram-principal">
@@ -158,19 +151,7 @@
                                         <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
                                     </span>
                                     <div class="painel-tooltip-parametros" id="tooltip-kpi-ram-usada">
-                                        <span class="titulo-tooltip">Parâmetros RAM Usada</span>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-verde"></span>
-                                            <span>Normal: &lt; 65%</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-amarelo"></span>
-                                            <span>Atenção: 65% - 80%</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-vermelho"></span>
-                                            <span>Crítico: &ge; 80%</span>
-                                        </div>
+                                        <span class="titulo-tooltip">RAM Usada</span>
                                     </div>
                                 </div>
                             </div>
@@ -187,26 +168,14 @@
                             <div class="topo-cartao-metrica">
                                 <div class="info-titulo-metrica">
                                     <i class="fa-solid fa-layer-group icone-metrica"></i>
-                                    <span>RAM Disponível Real</span>
+                                    <span>Disponível</span>
                                 </div>
                                 <div class="container-etiqueta">
                                     <span class="etiqueta-estado etiqueta-normal" id="status-kpi-ram-disponivel">
                                         <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
                                     </span>
                                     <div class="painel-tooltip-parametros" id="tooltip-kpi-ram-disponivel">
-                                        <span class="titulo-tooltip">Parâmetros RAM Disponível</span>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-verde"></span>
-                                            <span>Normal: &gt; 4 GB</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-amarelo"></span>
-                                            <span>Atenção: 2 GB - 4 GB</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-vermelho"></span>
-                                            <span>Crítico: &le; 2 GB</span>
-                                        </div>
+                                        <span class="titulo-tooltip">Disponível</span>
                                     </div>
                                 </div>
                             </div>
@@ -223,26 +192,14 @@
                             <div class="topo-cartao-metrica">
                                 <div class="info-titulo-metrica">
                                     <i class="fa-solid fa-arrows-rotate icone-metrica"></i>
-                                    <span>Uso de Swap</span>
+                                    <span>Swap</span>
                                 </div>
                                 <div class="container-etiqueta">
                                     <span class="etiqueta-estado etiqueta-normal" id="status-kpi-swap">
                                         <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
                                     </span>
                                     <div class="painel-tooltip-parametros" id="tooltip-kpi-swap">
-                                        <span class="titulo-tooltip">Parâmetros Swap</span>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-verde"></span>
-                                            <span>Normal: &lt; 25%</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-amarelo"></span>
-                                            <span>Atenção: 25% - 50%</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-vermelho"></span>
-                                            <span>Crítico: &ge; 50%</span>
-                                        </div>
+                                        <span class="titulo-tooltip">Swap</span>
                                     </div>
                                 </div>
                             </div>
@@ -259,26 +216,14 @@
                             <div class="topo-cartao-metrica">
                                 <div class="info-titulo-metrica">
                                     <i class="fa-solid fa-triangle-exclamation icone-metrica"></i>
-                                    <span>Maior Processo Ofensor</span>
+                                    <span>Maior Processo</span>
                                 </div>
                                 <div class="container-etiqueta">
                                     <span class="etiqueta-estado etiqueta-normal" id="status-kpi-ofensor">
                                         <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
                                     </span>
                                     <div class="painel-tooltip-parametros" id="tooltip-kpi-ofensor">
-                                        <span class="titulo-tooltip">Parâmetros Processo</span>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-verde"></span>
-                                            <span>Normal: &lt; 2048 MB</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-amarelo"></span>
-                                            <span>Atenção: 2048 - 4096 MB</span>
-                                        </div>
-                                        <div class="item-parametro">
-                                            <span class="ponto-etiqueta ponto-vermelho"></span>
-                                            <span>Crítico: &ge; 4096 MB</span>
-                                        </div>
+                                        <span class="titulo-tooltip">Maior Processo</span>
                                     </div>
                                 </div>
                             </div>
@@ -301,11 +246,11 @@
                         <div class="cabecalho-painel-item cabecalho-painel-empilhado">
                             <div class="titulo-painel-item">
                                 <i class="fa-solid fa-chart-line"></i>
-                                <h3>Paginação Swap (%) × Maior Processo (MB)</h3>
+                                <h3>Swap × Maior Processo</h3>
                             </div>
                             <div class="legenda-grafico">
                                 <span><span class="ponto-legenda ponto-swap"></span> Swap (%)</span>
-                                <span><span class="ponto-legenda ponto-ofensor"></span> Maior Processo (MB)</span>
+                                <span><span class="ponto-legenda ponto-ofensor"></span> Processo (MB)</span>
                             </div>
                         </div>
                         <div class="area-grafico area-grafico-ram-secundario">
@@ -317,7 +262,7 @@
                         <div class="cabecalho-painel-item">
                             <div class="titulo-painel-item">
                                 <i class="fa-regular fa-bell"></i>
-                                <h3>Alertas de Memória RAM</h3>
+                                <h3>Alertas de RAM</h3>
                             </div>
                             <button type="button" class="btn-ver-todos" onclick="abrirModalHistoricoRam()">Ver todos</button>
                         </div>
@@ -336,7 +281,7 @@
             <div class="modal-cabecalho">
                 <div class="titulo-modal">
                     <i class="fa-solid fa-clock-rotate-left"></i>
-                    <h3>Histórico Completo de Alertas de Memória RAM</h3>
+                    <h3>Histórico de Alertas · RAM</h3>
                 </div>
                 <button type="button" class="btn-fechar-modal" onclick="fecharModalHistoricoRam()">&times;</button>
             </div>

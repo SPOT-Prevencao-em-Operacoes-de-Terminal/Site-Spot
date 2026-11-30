@@ -3,7 +3,7 @@ let graficoSwapProcesso = null;
 let idServidorAtual = null;
 
 /**
- * Dados mockados estruturados para facilitar a substituição por chamadas `fetch` na fase de back-end.
+ * Estrutura de dados da tela, pronta para substituição por `fetch` na fase de back-end.
  */
 const DADOS_MOCK_RAM = {
     totalRamGb: 16,
@@ -31,36 +31,11 @@ const DADOS_MOCK_RAM = {
         maiorProcessoMb: [1650, 1780, 1920, 2100, 2240, 2410, 2550, 2680, 2910, 2800, 2840]
     },
     alertas: [
-        {
-            grau_alerta: "Atenção",
-            mensagem: "RAM Disponível Real caiu para 3.1 GB (mínimo recomendado: 4 GB)",
-            momento: "11:30",
-            segundos_atras: 45
-        },
-        {
-            grau_alerta: "Atenção",
-            mensagem: "Processo java.exe em 2840 MB (limite atenção: 2048 MB)",
-            momento: "11:26",
-            segundos_atras: 240
-        },
-        {
-            grau_alerta: "Atenção",
-            mensagem: "RAM Usada atingiu 71.9% (11.5 GB de 16 GB)",
-            momento: "11:26",
-            segundos_atras: 240
-        },
-        {
-            grau_alerta: "Crítico",
-            mensagem: "Pico de Uso de Swap em 54.0% durante rotina em lote",
-            momento: "10:45",
-            segundos_atras: 2700
-        },
-        {
-            grau_alerta: "Crítico",
-            mensagem: "RAM Disponível Real crítica em 1.8 GB",
-            momento: "09:12",
-            segundos_atras: 8280
-        }
+        { grau_alerta: "Atenção", mensagem: "Disponível em 3.1 GB", momento: "11:30", segundos_atras: 45 },
+        { grau_alerta: "Atenção", mensagem: "java.exe em 2840 MB", momento: "11:26", segundos_atras: 240 },
+        { grau_alerta: "Atenção", mensagem: "RAM Usada em 71.9%", momento: "11:26", segundos_atras: 240 },
+        { grau_alerta: "Crítico", mensagem: "Swap em 54.0%", momento: "10:45", segundos_atras: 2700 },
+        { grau_alerta: "Crítico", mensagem: "Disponível em 1.8 GB", momento: "09:12", segundos_atras: 8280 }
     ]
 };
 
@@ -78,17 +53,13 @@ function fmt(valor, casas) {
 
 function obterIdServidor() {
     const params = new URLSearchParams(window.location.search);
-    const idUrl = params.get("idServidor");
-    const idSessao = sessionStorage.ID_MAQUINA;
-    const idFinal = idUrl || idSessao || "1";
-
+    const idFinal = params.get("idServidor") || sessionStorage.ID_MAQUINA || "1";
     sessionStorage.ID_MAQUINA = idFinal;
     return idFinal;
 }
 
 /**
- * Ponto único de obtenção de dados da tela.
- * Na integração com back-end, substituir o retorno mockado por `fetch`.
+ * Ponto único de leitura de dados; substituir por `fetch` na etapa de back-end.
  */
 async function obterDadosRam(idServidor) {
     return {
@@ -103,9 +74,7 @@ async function obterDadosRam(idServidor) {
 }
 
 function calcularStatusKpi(valor, regra) {
-    if (!regra) {
-        return { classe: "etiqueta-normal", texto: "Normal" };
-    }
+    if (!regra) return { classe: "etiqueta-normal", texto: "Normal" };
 
     if (regra.invertido) {
         if (valor <= regra.critico) return { classe: "etiqueta-critica", texto: "Crítico" };
@@ -186,10 +155,10 @@ function preencherKpis(dados) {
         idBarra: "barra-kpi-ram-usada",
         idStatus: "status-kpi-ram-usada",
         idTooltip: "tooltip-kpi-ram-usada",
-        tituloTooltip: "Parâmetros RAM Usada",
+        tituloTooltip: "RAM Usada",
         unidadeTooltip: "%",
         textoValor: `${fmt(kpis.ramUsadaGb, 1)} GB`,
-        textoSubvalor: `(${fmt(ramUsadaPercent, 1)}%)`,
+        textoSubvalor: `${fmt(ramUsadaPercent, 0)}%`,
         percentualBarra: ramUsadaPercent,
         valorAvaliacao: ramUsadaPercent,
         regra: limites.ramUsadaPercent
@@ -201,7 +170,7 @@ function preencherKpis(dados) {
         idBarra: "barra-kpi-ram-disponivel",
         idStatus: "status-kpi-ram-disponivel",
         idTooltip: "tooltip-kpi-ram-disponivel",
-        tituloTooltip: "Parâmetros RAM Disponível",
+        tituloTooltip: "Disponível",
         unidadeTooltip: "GB",
         textoValor: `${fmt(kpis.ramDisponivelGb, 1)} GB`,
         textoSubvalor: `de ${fmt(totalRamGb, 0)} GB`,
@@ -216,10 +185,10 @@ function preencherKpis(dados) {
         idBarra: "barra-kpi-swap",
         idStatus: "status-kpi-swap",
         idTooltip: "tooltip-kpi-swap",
-        tituloTooltip: "Parâmetros Swap",
+        tituloTooltip: "Swap",
         unidadeTooltip: "%",
         textoValor: `${fmt(kpis.swapPercent, 1)}%`,
-        textoSubvalor: `(${fmt(swapUsadaGb, 2)} GB)`,
+        textoSubvalor: `${fmt(swapUsadaGb, 1)} GB`,
         percentualBarra: kpis.swapPercent,
         valorAvaliacao: kpis.swapPercent,
         regra: limites.swapPercent
@@ -231,7 +200,7 @@ function preencherKpis(dados) {
         idBarra: "barra-kpi-ofensor",
         idStatus: "status-kpi-ofensor",
         idTooltip: "tooltip-kpi-ofensor",
-        tituloTooltip: "Parâmetros Processo",
+        tituloTooltip: "Maior Processo",
         unidadeTooltip: "MB",
         textoValor: `${fmt(kpis.maiorProcessoMb, 0)} MB`,
         textoSubvalor: kpis.maiorProcessoNome,
@@ -254,7 +223,7 @@ function renderizarGraficoComposicao(historico, totalRamGb) {
             backgroundColor: "transparent",
             tension: 0.32,
             borderWidth: 2.2,
-            pointRadius: 2,
+            pointRadius: 0,
             pointHoverRadius: 4
         };
     };
@@ -286,7 +255,7 @@ function renderizarGraficoComposicao(historico, totalRamGb) {
                     grid: { color: "#F1F5F9" }
                 },
                 x: {
-                    ticks: { color: "#94A3B8", maxTicksLimit: 8 },
+                    ticks: { color: "#94A3B8", maxTicksLimit: 6 },
                     grid: { display: false }
                 }
             }
@@ -309,12 +278,9 @@ function filtrarComposicaoRam(tipo, elementoBotao) {
         cache: [false, false, true]
     };
     const visiveis = visiveisPorTipo[tipo] || visiveisPorTipo.todos;
-    const idsLegenda = ["legenda-ram-usada", "legenda-ram-disponivel", "legenda-ram-cache"];
 
     visiveis.forEach(function (visivel, indice) {
         graficoComposicao.setDatasetVisibility(indice, visivel);
-        const elLegenda = document.getElementById(idsLegenda[indice]);
-        if (elLegenda) elLegenda.style.display = visivel ? "inline-block" : "none";
     });
     graficoComposicao.update();
 }
@@ -337,17 +303,19 @@ function renderizarGraficoSwapProcesso(historico) {
                     fill: true,
                     tension: 0.32,
                     borderWidth: 2,
-                    pointRadius: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
                     yAxisID: "ySwap"
                 },
                 {
-                    label: "Maior Processo (MB)",
+                    label: "Processo (MB)",
                     data: historico.maiorProcessoMb,
                     borderColor: "#8B5CF6",
                     backgroundColor: "transparent",
                     tension: 0.32,
                     borderWidth: 2,
-                    pointRadius: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
                     yAxisID: "yProcesso"
                 }
             ]
@@ -375,13 +343,14 @@ function renderizarGraficoSwapProcesso(historico) {
                     position: "right",
                     min: 0,
                     ticks: {
+                        maxTicksLimit: 5,
                         color: "#8B5CF6",
                         callback: function (v) { return v + " MB"; }
                     },
                     grid: { drawOnChartArea: false }
                 },
                 x: {
-                    ticks: { color: "#94A3B8", maxTicksLimit: 6 },
+                    ticks: { color: "#94A3B8", maxTicksLimit: 5 },
                     grid: { display: false }
                 }
             }
@@ -390,7 +359,7 @@ function renderizarGraficoSwapProcesso(historico) {
 }
 
 function textoTempoAlerta(segundos, momento) {
-    if (segundos < 60) return "Agora mesmo";
+    if (segundos < 60) return "Agora";
     if (segundos < 3600) return `Há ${Math.floor(segundos / 60)} min`;
     if (segundos < 86400) return `Há ${Math.floor(segundos / 3600)} h`;
     return momento;
@@ -402,7 +371,7 @@ function renderizarAlertasRam(alertas) {
     if (!elPainel || !elModal) return;
 
     if (!alertas || !alertas.length) {
-        const vazio = `<p class="mensagem-alerta">Nenhum alerta de memória RAM registrado.</p>`;
+        const vazio = `<p class="mensagem-alerta">Nenhum alerta registrado.</p>`;
         elPainel.innerHTML = vazio;
         elModal.innerHTML = vazio;
         return;
@@ -422,7 +391,7 @@ function renderizarAlertasRam(alertas) {
         const mensagem = esc(alerta.mensagem);
         const tempo = esc(textoTempoAlerta(alerta.segundos_atras, alerta.momento));
 
-        if (indice < 4) {
+        if (indice < 3) {
             htmlPainel += `
                 <div class="item-alerta-historico" onclick="abrirModalHistoricoRam()">
                     <div class="conteudo-alerta-item">
@@ -473,7 +442,7 @@ async function inicializarDashboardRam() {
 
     const titulo = document.getElementById("titulo-maquina-ram");
     if (titulo) {
-        titulo.innerText = `Memória RAM - Máquina ${idServidorAtual}`;
+        titulo.innerText = `Memória RAM · Máquina ${idServidorAtual}`;
     }
 
     const dados = await obterDadosRam(idServidorAtual);

@@ -2,6 +2,8 @@
 var medidaModel = require("../models/medidaModel");
  
 var ID_CPU = 1, ID_DISCO = 2, ID_RAM = 3, ID_REDE = 4;
+var IDS_COMPONENTES_RAM = [3, 7, 8, 9, 10, 11, 12];
+var IDS_SERIES_RAM = [7, 8, 9, 10, 12];
  
 function idValido(valor) {
     var n = Number(valor);
@@ -47,5 +49,74 @@ function buscarUltimas(req, res) {
             res.status(500).json({ mensagem: "Não foi possível buscar as medidas." });
         });
 }
- 
-module.exports = { buscarTempoReal, buscarUltimas };
+
+function buscarTempoRealRam(req, res) {
+    var idServidor = idValido(req.params.idServidor);
+    if (!idServidor) return res.status(400).json({ mensagem: "Servidor inválido." });
+
+    medidaModel.buscarTempoRealRam(idServidor, IDS_COMPONENTES_RAM)
+        .then(function (resultado) {
+            var mapa = {};
+            resultado.forEach(function (item) {
+                mapa[item.id_componente] = {
+                    id_componente: item.id_componente,
+                    nome: item.nome,
+                    unidade_medida: item.unidade_medida,
+                    valor: item.valor,
+                    limite: item.limite,
+                    momento: item.momento
+                };
+            });
+            res.status(200).json(mapa);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar tempo real de RAM:", erro);
+            res.status(500).json({ mensagem: "Não foi possível buscar as medidas de memória RAM." });
+        });
+}
+
+function buscarUltimasRam(req, res) {
+    var idServidor = idValido(req.params.idServidor);
+    if (!idServidor) return res.status(400).json({ mensagem: "Servidor inválido." });
+
+    var limite = Math.min(Math.max(Number(req.query.limite) || 25, 1), 100);
+
+    var promessasSeries = IDS_SERIES_RAM.map(function (idComp) {
+        return medidaModel.buscarUltimas(idServidor, idComp, limite);
+    });
+
+    Promise.all([
+        medidaModel.buscarComponentesPorIds(IDS_SERIES_RAM),
+        Promise.all(promessasSeries)
+    ])
+        .then(function (respostas) {
+            var metadados = {};
+            respostas[0].forEach(function (comp) {
+                metadados[comp.id_componente] = comp;
+            });
+
+            var mapa = {};
+            IDS_SERIES_RAM.forEach(function (idComp, indice) {
+                var info = metadados[idComp] || { id_componente: idComp, nome: null, unidade_medida: null };
+                mapa[idComp] = {
+                    id_componente: idComp,
+                    nome: info.nome,
+                    unidade_medida: info.unidade_medida,
+                    dados: respostas[1][indice].reverse()
+                };
+            });
+
+            res.status(200).json(mapa);
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar série histórica de RAM:", erro);
+            res.status(500).json({ mensagem: "Não foi possível buscar o histórico de memória RAM." });
+        });
+}
+
+module.exports = {
+    buscarTempoReal,
+    buscarUltimas,
+    buscarTempoRealRam,
+    buscarUltimasRam
+};

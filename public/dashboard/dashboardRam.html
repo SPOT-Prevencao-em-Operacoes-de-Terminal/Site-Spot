@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Memória RAM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="./../css/dashboards.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+    <script src="../js/dashboardRam.js" defer></script>
+</head>
+
+<body class="pagina-ram" onload="validarSessao()">
+    <div class="layout-aplicacao">
+
+        <aside class="barra-lateral barra-lateral-ram">
+
+            <div class="area-marca">
+                <img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo">
+            </div>
+
+            <nav class="menu-lateral">
+                <a href="cardsAdmin.html" class="item-menu">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Servidores</span>
+                </a>
+
+                <a href="#" class="item-menu">
+                    <i class="fa-solid fa-server"></i>
+                    <span>Cadastrar Nova Máquina</span>
+                </a>
+
+                <a href="info_contato.html" class="item-menu ativo">
+                    <i class="fa-solid fa-address-book"></i>
+                    <span>Informações de Contato</span>
+                </a>
+
+                <a href="cadastroUser.html" class="item-menu">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Cadastrar Novo Usuário</span>
+                </a>
+            </nav>
+
+            <div class="rodape-lateral">
+                <div class="linha-rodape"></div>
+                <p>
+                    Encontrou alguma irregularidade?
+                    <a href="https://spotsystemmonitoring.atlassian.net/jira/software/form/f4f1029a-17f9-4b6a-bf14-4c41de5b8d0c?atlOrigin=eyJpIjoiNmZjOWIyNjVlYTVhNDA1NmI1NTEwMzkxNjYyNmI4MDciLCJwIjoiaiJ9"
+                        target="_blank" style="color: #D1D5DB;">
+                        Clique aqui
+                    </a>
+                    e informe nossa equipe.
+                </p>
+            </div>
+        </aside>
+
+        <main class="conteudo-principal">
+
+            <header class="cabecalho-superior">
+                <nav class="navegacao-cabecalho navegacao-breadcrumb" aria-label="Navegação estrutural">
+                    <a href="cardsAdmin.html" class="aba-navegacao">
+                        <i class="fa-solid fa-server"></i>
+                        <span>Visão Geral dos Servidores</span>
+                    </a>
+                    <span class="separador-breadcrumb" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                    <a href="dashboardAdmin.html" id="link-voltar-servidor" class="aba-navegacao">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Monitoramento do Servidor</span>
+                    </a>
+                    <span class="separador-breadcrumb" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                    <a href="#" class="aba-navegacao activa" aria-current="page">
+                        <i class="fa-solid fa-memory"></i>
+                        <span>Memória RAM</span>
+                    </a>
+                </nav>
+
+                <div class="perfil-usuario">
+                    <div class="avatar-usuario">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
+
+                    <div class="menu-dropdown-usuario" id="menu-dropdown-usuario">
+                        <a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="corpo-painel corpo-painel-ram">
+
+                <div class="cabecalho-dashboard cabecalho-dashboard-ram">
+                    <h2 id="titulo-maquina-ram">Memória RAM · Máquina --</h2>
+                </div>
+
+                <section class="ram-bloco-superior">
+
+                    <div class="cartao-painel-principal cartao-ram-composicao">
+                        <div class="cabecalho-painel-item cabecalho-painel-empilhado">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-chart-area"></i>
+                                <h3>Memória RAM (GB)</h3>
+                            </div>
+                            <div class="filtros-grafico" role="group" aria-label="Filtrar composição de memória RAM">
+                                <button type="button" class="btn-filtro ativo" data-filtro="todos"
+                                    onclick="filtrarComposicaoRam('todos', this)">Todos</button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="usada"
+                                    onclick="filtrarComposicaoRam('usada', this)">
+                                    <span class="ponto-legenda ponto-ram-usada"></span>Usada
+                                </button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="disponivel"
+                                    onclick="filtrarComposicaoRam('disponivel', this)">
+                                    <span class="ponto-legenda ponto-ram-disponivel"></span>Disponível
+                                </button>
+                                <button type="button" class="btn-filtro btn-filtro-ram" data-filtro="cache"
+                                    onclick="filtrarComposicaoRam('cache', this)">
+                                    <span class="ponto-legenda ponto-ram-cache"></span>Cache
+                                </button>
+                            </div>
+                        </div>
+                        <div class="area-grafico area-grafico-ram-principal">
+                            <canvas id="graficoComposicaoRam"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="ram-grade-kpis">
+
+                        <div class="cartao-metrica cartao-metrica-ram">
+                            <div class="topo-cartao-metrica">
+                                <div class="info-titulo-metrica">
+                                    <i class="fa-solid fa-memory icone-metrica"></i>
+                                    <span>RAM Usada</span>
+                                </div>
+                                <div class="container-etiqueta">
+                                    <span class="etiqueta-estado etiqueta-normal" id="status-kpi-ram-usada">
+                                        <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
+                                    </span>
+                                    <div class="painel-tooltip-parametros" id="tooltip-kpi-ram-usada">
+                                        <span class="titulo-tooltip">RAM Usada</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-valor-linha">
+                                <div class="valor-metrica-destaque" id="valor-kpi-ram-usada">0 GB</div>
+                                <span class="kpi-subvalor" id="subvalor-kpi-ram-usada">(0%)</span>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-kpi-ram-usada" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="cartao-metrica cartao-metrica-ram">
+                            <div class="topo-cartao-metrica">
+                                <div class="info-titulo-metrica">
+                                    <i class="fa-solid fa-layer-group icone-metrica"></i>
+                                    <span>Disponível</span>
+                                </div>
+                                <div class="container-etiqueta">
+                                    <span class="etiqueta-estado etiqueta-normal" id="status-kpi-ram-disponivel">
+                                        <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
+                                    </span>
+                                    <div class="painel-tooltip-parametros" id="tooltip-kpi-ram-disponivel">
+                                        <span class="titulo-tooltip">Disponível</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-valor-linha">
+                                <div class="valor-metrica-destaque" id="valor-kpi-ram-disponivel">0 GB</div>
+                                <span class="kpi-subvalor" id="subvalor-kpi-ram-disponivel">de 0 GB</span>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-kpi-ram-disponivel" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="cartao-metrica cartao-metrica-ram">
+                            <div class="topo-cartao-metrica">
+                                <div class="info-titulo-metrica">
+                                    <i class="fa-solid fa-arrows-rotate icone-metrica"></i>
+                                    <span>Swap</span>
+                                </div>
+                                <div class="container-etiqueta">
+                                    <span class="etiqueta-estado etiqueta-normal" id="status-kpi-swap">
+                                        <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
+                                    </span>
+                                    <div class="painel-tooltip-parametros" id="tooltip-kpi-swap">
+                                        <span class="titulo-tooltip">Swap</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-valor-linha">
+                                <div class="valor-metrica-destaque" id="valor-kpi-swap">0%</div>
+                                <span class="kpi-subvalor" id="subvalor-kpi-swap">(0 GB)</span>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-kpi-swap" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="cartao-metrica cartao-metrica-ram">
+                            <div class="topo-cartao-metrica">
+                                <div class="info-titulo-metrica">
+                                    <i class="fa-solid fa-triangle-exclamation icone-metrica"></i>
+                                    <span>Maior Processo</span>
+                                </div>
+                                <div class="container-etiqueta">
+                                    <span class="etiqueta-estado etiqueta-normal" id="status-kpi-ofensor">
+                                        <i class="fa-solid fa-circle-info icone-info-etiqueta"></i> Normal
+                                    </span>
+                                    <div class="painel-tooltip-parametros" id="tooltip-kpi-ofensor">
+                                        <span class="titulo-tooltip">Maior Processo</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-valor-linha">
+                                <div class="valor-metrica-destaque" id="valor-kpi-ofensor">0 MB</div>
+                                <span class="kpi-subvalor" id="subvalor-kpi-ofensor">--</span>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-kpi-ofensor" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="ram-bloco-inferior">
+
+                    <div class="cartao-painel-secundario cartao-ram-swap">
+                        <div class="cabecalho-painel-item cabecalho-painel-empilhado">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <h3>Swap × Maior Processo</h3>
+                            </div>
+                            <div class="legenda-grafico">
+                                <span><span class="ponto-legenda ponto-swap"></span> Swap (%)</span>
+                                <span><span class="ponto-legenda ponto-ofensor"></span> Processo (MB)</span>
+                            </div>
+                        </div>
+                        <div class="area-grafico area-grafico-ram-secundario">
+                            <canvas id="graficoSwapProcesso"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="cartao-painel-secundario cartao-ram-alertas" id="secao-historico-ram">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-regular fa-bell"></i>
+                                <h3>Alertas de RAM</h3>
+                            </div>
+                            <button type="button" class="btn-ver-todos" onclick="abrirModalHistoricoRam()">Ver todos</button>
+                        </div>
+
+                        <div class="lista-alertas-historico lista-alertas-ram" id="lista-alertas-ram"></div>
+                    </div>
+
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modal-historico-ram">
+        <div class="modal-container">
+            <div class="modal-cabecalho">
+                <div class="titulo-modal">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>Histórico de Alertas · RAM</h3>
+                </div>
+                <button type="button" class="btn-fechar-modal" onclick="fecharModalHistoricoRam()">&times;</button>
+            </div>
+            <div class="modal-corpo" id="conteudo-modal-alertas-ram"></div>
+        </div>
+    </div>
+</body>
+
+</html>

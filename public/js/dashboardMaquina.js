@@ -46,6 +46,16 @@ async function inicializarDashboard() {
     await ciclo();
     timerPolling = setInterval(ciclo, INTERVALO_MS);
 }
+
+function abrirDetalhesRam() {
+    const id = idMaquina || sessionStorage.ID_MAQUINA;
+    if (id) {
+        sessionStorage.ID_MAQUINA = id;
+        window.location.href = `dashboardRam.html?idServidor=${encodeURIComponent(id)}`;
+        return;
+    }
+    window.location.href = "dashboardRam.html";
+}
  
 async function ciclo() {
     await atualizarTempoReal();

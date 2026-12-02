@@ -27,6 +27,7 @@ var servidoresRouter = require("./src/routes/servidores");
 var alertasRouter = require("./src/routes/alertas");
 var historicoRouter = require("./src/routes/historico");
 var relatorioRouter = require("./src/routes/relatorio");
+var eficienciaRouter = require("./src/routes/eficiencia");
 
 
 app.use(express.json());
@@ -47,7 +48,7 @@ app.use("/servidores", servidoresRouter);
 app.use("/alertas", alertasRouter);
 app.use("/historico", historicoRouter);
 app.use("/relatorio", relatorioRouter);
-
+app.use("/eficiencia", eficienciaRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

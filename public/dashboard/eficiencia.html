@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Eficiência e Capacidade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/eficiencia.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+</head>
+<body onload="inicializarEficiencia()">
+<div class="layout-aplicacao">
+    <aside class="barra-lateral">
+        <div class="area-marca"><img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo"></div>
+        <nav class="menu-lateral">
+            <a href="cardsAdmin.html" class="item-menu"><i class="fa-solid fa-gear"></i><span>Servidores</span></a>
+            <a href="eficiencia.html" class="item-menu ativo"><i class="fa-solid fa-gauge-high"></i><span>Eficiência dos Recursos</span></a>
+            <a href="#" class="item-menu"><i class="fa-solid fa-server"></i><span>Cadastrar Nova Máquina</span></a>
+            <a href="cadastroUser.html" class="item-menu"><i class="fa-solid fa-user-plus"></i><span>Cadastrar Novo Usuário</span></a>
+        </nav>
+        <div class="rodape-lateral"><div class="linha-rodape"></div><p>Mais controle,<br>menos riscos.</p></div>
+    </aside>
+    <main class="conteudo-principal">
+        <header class="cabecalho-superior">
+            <nav class="navegacao-cabecalho"><a href="#" class="aba-navegacao activa"><i class="fa-solid fa-gauge-high"></i><span>Eficiência dos Recursos</span></a></nav>
+            <div class="perfil-usuario"><div class="avatar-usuario"><i class="fa-solid fa-user"></i></div><span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
+                <div class="menu-dropdown-usuario" id="menu-dropdown-usuario"><a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()"><i class="fa-solid fa-right-from-bracket"></i></a></div>
+            </div>
+        </header>
+        <div class="corpo-painel eficiencia-pagina">
+            <section class="ef-cabecalho">
+                <div><div class="linha-destaque"></div><h1>Eficiência e capacidade</h1><p>Encontre recursos possivelmente subutilizados e componentes sob pressão, usando o histórico de cada servidor.</p></div>
+                <div class="ef-periodo" id="filtro-periodo" aria-label="Período de análise">
+                    <button class="btn-filtro" onclick="mudarPeriodo(7,this)">7 dias</button>
+                    <button class="btn-filtro" onclick="mudarPeriodo(14,this)">14 dias</button>
+                    <button class="btn-filtro ativo" onclick="mudarPeriodo(30,this)">30 dias</button>
+                </div>
+            </section>
+
+            <div id="aviso-eficiencia" class="ef-aviso" role="status"></div>
+            <section class="ef-indicadores" aria-label="Resumo da frota">
+                <article class="ef-kpi"><span class="ef-kpi-icone azul"><i class="fa-solid fa-server"></i></span><div><strong id="kpi-servidores">—</strong><span>Servidores analisados</span></div></article>
+                <article class="ef-kpi"><span class="ef-kpi-icone vermelho"><i class="fa-solid fa-triangle-exclamation"></i></span><div><strong id="kpi-pressao">—</strong><span>Com pressão recorrente</span></div></article>
+                <article class="ef-kpi"><span class="ef-kpi-icone ambar"><i class="fa-solid fa-arrows-left-right-to-line"></i></span><div><strong id="kpi-ocioso">—</strong><span>Com possível capacidade ociosa</span></div></article>
+                <article class="ef-kpi"><span class="ef-kpi-icone verde"><i class="fa-solid fa-shield-halved"></i></span><div><strong id="kpi-faixa">—</strong><span>Leituras dentro dos limites</span></div></article>
+            </section>
+
+            <section class="ef-contexto"><i class="fa-solid fa-circle-info"></i><p>Os indicadores ajudam a avaliar capacidade e risco operacional. Uso baixo, sozinho, não comprova economia: esta instalação monitora servidores locais e ainda não tem custos de aquisição, energia ou manutenção associados.</p></section>
+
+            <section class="ef-layout-principal">
+                <article class="ef-painel ef-lista-painel">
+                    <div class="ef-painel-titulo"><div><h2>Prioridades de dimensionamento</h2><p>Servidores com pressão ou capacidade potencialmente ociosa aparecem primeiro.</p></div><span id="contador-servidores" class="ef-contador">0</span></div>
+                    <div id="lista-servidores" class="ef-lista-servidores"><p class="ef-vazio">Carregando servidores…</p></div>
+                    <div class="ef-legenda"><span><i class="pressao"></i>Pressão recorrente</span><span><i class="ocioso"></i>Possível ociosidade</span><span><i class="adequado"></i>Dentro da faixa</span></div>
+                </article>
+                <article class="ef-painel ef-detalhe-painel">
+                    <div class="ef-painel-titulo"><div><h2 id="titulo-servidor">Análise do servidor</h2><p id="subtitulo-servidor">Selecione um servidor para avaliar seus recursos.</p></div><span id="origem-servidor" class="ef-origem" hidden></span></div>
+                    <div id="detalhe-servidor" class="ef-detalhe-conteudo"><div class="ef-vazio">Selecione um servidor na lista.</div></div>
+                </article>
+            </section>
+
+            <section class="ef-painel ef-painel-comparacao">
+                <div class="ef-painel-titulo ef-comparacao-cabecalho"><div><h2>Média e pico por servidor</h2><p>Consumo relativo ao limite configurado. A linha tracejada marca 100% do limite.</p></div>
+                    <div class="ef-filtros-graficos">
+                        <label class="ef-seletor-recurso">Componente<div class="ef-recursos" id="filtro-recurso"><button class="btn-filtro ativo" onclick="mudarRecurso('cpu',this)">CPU</button><button class="btn-filtro" onclick="mudarRecurso('ram',this)">RAM</button><button class="btn-filtro" onclick="mudarRecurso('disco',this)">Disco</button><button class="btn-filtro" onclick="mudarRecurso('rede',this)">Rede</button></div></label>
+                    </div>
+                </div>
+                <div class="ef-chart-wrap"><canvas id="grafico-media-pico" aria-label="Comparação da média e do pico por servidor"></canvas></div>
+                <div class="ef-legenda-grafico"><span><i class="media"></i>Média do período</span><span><i class="pico"></i>Pico do período</span><span><i class="limite"></i>Limite configurado (100%)</span></div>
+            </section>
+
+            <section class="ef-painel ef-painel-carga">
+                <div class="ef-painel-titulo ef-carga-cabecalho"><div><h2>Perfil de carga da frota</h2><p>Média observada por dia da semana e horário no período selecionado.</p></div>
+                    <label class="ef-filtro-servidor">Servidor<select id="filtro-servidor-carga" onchange="mudarServidorCarga(this.value)"><option value="todos">Toda a frota</option></select></label>
+                </div>
+                <p id="insight-carga" class="ef-insight">Carregando perfil de carga…</p>
+                <div class="ef-tabela-scroll"><div id="mapa-calor" class="ef-mapa-calor"></div></div>
+            </section>
+
+            <section class="ef-painel ef-custo">
+                <span class="ef-kpi-icone azul"><i class="fa-solid fa-coins"></i></span><div><h2>Estimativa financeira</h2><p>Não calculada: os dados atuais não incluem custo de aquisição, energia, manutenção ou valor de reposição dos servidores. Quando esses valores existirem, será possível estimar o custo associado à capacidade ociosa com as premissas visíveis.</p></div>
+                <span class="ef-tag-neutro">Sem custo configurado</span>
+            </section>
+        </div>
+    </main>
+</div>
+<script src="../js/eficiencia.js"></script>
+</body>
+</html>

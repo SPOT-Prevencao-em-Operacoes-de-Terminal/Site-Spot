@@ -87,7 +87,7 @@ function porServidor(idEmpresa, inicio, fim) {
         SELECT id_servidor, hostname, COUNT(*) AS total, ROUND(AVG(min_recuperacao)) AS tmr
         FROM (${baseOcorrencias()}) o
         GROUP BY id_servidor, hostname
-        ORDER BY total DESC;
+        ORDER BY total DESC, hostname;
     `;
     return database.executar(instrucaoSql, [idEmpresa, inicio, fim]);
 }

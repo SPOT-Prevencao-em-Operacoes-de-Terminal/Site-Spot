@@ -81,6 +81,7 @@ async function inicializarHistorico() {
         renderizarTmr();
         renderizarTabela();
         ligarFiltros();
+        carregarRelatorio();
     } catch (erro) {
         console.error("Erro ao carregar análise histórica:", erro);
         mostrarErro("Não foi possível carregar os dados históricos. Tente novamente em instantes.");
@@ -109,8 +110,6 @@ function renderizarFaixa() {
     el("txt-periodo").innerHTML =
         `<strong>${esc(s.rotulo)}</strong> · comparado à semana anterior (${esc(s.anterior)}). ` +
         `Nas visões de 24h: ${esc(d.janela)}.`;
-    el("txt-geracao").innerHTML =
-        `Relatório semanal gerado em <strong>${esc(s.geradoEm)}</strong><br>Fonte: histórico MySQL.`;
 }
 
 // ---------- KPIs ----------
@@ -120,9 +119,10 @@ function etiquetaVariacao(atual, anterior, rotuloBase) {
     }
     const dif = atual - anterior;
     if (dif === 0) return { classe: "etiqueta-neutra", texto: "Igual à semana anterior" };
+    const unidade = (rotuloBase === "alertas" && Math.abs(dif) === 1) ? "alerta" : rotuloBase;
     return dif < 0
-        ? { classe: "etiqueta-normal", texto: `▼ ${Math.abs(dif)} ${rotuloBase} vs. semana anterior` }
-        : { classe: "etiqueta-critica", texto: `▲ ${dif} ${rotuloBase} vs. semana anterior` };
+        ? { classe: "etiqueta-normal", texto: `▼ ${Math.abs(dif)} ${unidade} vs. semana anterior` }
+        : { classe: "etiqueta-critica", texto: `▲ ${dif} ${unidade} vs. semana anterior` };
 }
 
 function renderizarKpis() {
@@ -362,4 +362,33 @@ function renderizarTabela() {
         return `<tr><td>${esc(l.hostname)}</td>${celula(l.cpu)}${celula(l.ram)}${celula(l.disco)}` +
             `<td style="font-weight:700">${l.total}</td>${tmr}</tr>`;
     }).join("");
+}
+
+// ---------- relatório semanal em PDF ----------
+// O PDF é gerado pelo Python (outro repositório) e fica guardado na tabela `relatorio` do MySQL.
+// Aqui só consultamos a data de geração e entregamos o download.
+let relatorioDisponivel = false;
+
+async function carregarRelatorio() {
+    const botao = el("btn-baixar");
+    try {
+        const r = await buscar(`/relatorio/ultimo/${idEmpresa}`);
+        relatorioDisponivel = r.existe;
+        el("txt-geracao").innerHTML = r.existe
+            ? `Relatório semanal gerado em <strong>${esc(r.geradoEm)}</strong> (${esc(r.periodoInicio)} a ${esc(r.periodoFim)}) · Fonte: histórico MySQL.`
+            : `Relatório semanal <strong>ainda não gerado</strong> · Fonte: histórico MySQL.`;
+    } catch (erro) {
+        console.error("Erro ao consultar o relatório semanal:", erro);
+        relatorioDisponivel = false;
+        el("txt-geracao").innerText = "Não foi possível consultar o relatório semanal.";
+    }
+    botao.disabled = !relatorioDisponivel;
+    botao.style.opacity = relatorioDisponivel ? "" : "0.5";
+    botao.style.cursor = relatorioDisponivel ? "" : "not-allowed";
+    botao.title = relatorioDisponivel ? "" : "O relatório semanal ainda não foi gerado";
+}
+
+function baixarRelatorio() {
+    if (!relatorioDisponivel) return;
+    window.location.href = `/relatorio/baixar/${idEmpresa}`;
 }

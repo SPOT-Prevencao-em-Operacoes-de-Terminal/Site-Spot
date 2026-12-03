@@ -1500,3 +1500,138 @@ body {
     }
 }
 }
+
+
+/* === Compactação e centralização exclusiva da Dashboard de RAM === */
+.ram-painel-compacto {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px 0px;
+}
+
+.ram-painel-compacto .cabecalho-dashboard-ram {
+    margin-bottom: 14px;
+}
+
+.ram-painel-compacto .ram-bloco-superior,
+.ram-painel-compacto .ram-bloco-inferior {
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.ram-painel-compacto .cartao-painel-principal,
+.ram-painel-compacto .cartao-kpi-ram {
+    padding: 14px 16px;
+}
+
+.ram-painel-compacto .ram-grade-kpis {
+    gap: 12px;
+}
+
+.ram-painel-compacto .area-grafico-ram {
+    height: 220px;
+}
+
+.ram-painel-compacto .lista-alertas-ram {
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+@media (max-width: 768px) {
+    .ram-painel-compacto {
+        padding: 14px 12px;
+    }
+}
+
+
+/* === Compactação e centralização exclusiva da Dashboard de RAM === */
+.ram-painel-compacto {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px 24px;
+}
+
+.ram-painel-compacto .cabecalho-dashboard-ram {
+    margin-bottom: 14px;
+}
+
+.ram-painel-compacto .ram-bloco-superior,
+.ram-painel-compacto .ram-bloco-inferior {
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.ram-painel-compacto .cartao-painel-principal,
+.ram-painel-compacto .cartao-kpi-ram {
+    padding: 14px 16px;
+}
+
+.ram-painel-compacto .ram-grade-kpis {
+    gap: 12px;
+}
+
+.ram-painel-compacto .area-grafico-ram {
+    height: 220px;
+}
+
+.ram-painel-compacto .lista-alertas-ram {
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+@media (max-width: 768px) {
+    .ram-painel-compacto {
+        padding: 14px 12px;
+    }
+}
+
+/* === Distribuição horizontal em grid exclusiva da Dashboard de RAM (.ram-painel-compacto) === */
+.corpo-painel.corpo-painel-ram.ram-painel-compacto {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 20px 28px;
+    box-sizing: border-box;
+}
+
+.ram-painel-compacto .ram-bloco-superior {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.ram-painel-compacto .ram-grade-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    align-content: stretch;
+}
+
+.ram-painel-compacto .ram-bloco-inferior {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.ram-painel-compacto .cartao-painel-principal,
+.ram-painel-compacto .cartao-kpi-ram {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+    .ram-painel-compacto .ram-bloco-superior,
+    .ram-painel-compacto .ram-bloco-inferior {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .ram-painel-compacto .ram-grade-kpis {
+        grid-template-columns: 1fr;
+    }
+}

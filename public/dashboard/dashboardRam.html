@@ -45,10 +45,7 @@
                     <span>Informações de Contato</span>
                 </a>
 
-                <a href="cadastroUser.html" class="item-menu">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <span>Cadastrar Novo Usuário</span>
-                </a>
+               
             </nav>
 
             <div class="rodape-lateral">
@@ -72,19 +69,19 @@
                         <i class="fa-solid fa-server"></i>
                         <span>Visão Geral dos Servidores</span>
                     </a>
-                    <span class="separador-breadcrumb" aria-hidden="true">
+                    <a href="#" class="aba-navegacao" aria-hidden="true">
                         <i class="fa-solid fa-chevron-right"></i>
-                    </span>
+                    </a>
                     <a href="dashboardAdmin.html" id="link-voltar-servidor" class="aba-navegacao">
                         <i class="fa-solid fa-microchip"></i>
-                        <span>Monitoramento do Servidor</span>
+                        <span id="breadcrumb-servidor">Monitoramento do Servidor</span>
                     </a>
-                    <span class="separador-breadcrumb" aria-hidden="true">
+                    <a href="#" class="aba-navegacao" aria-hidden="true">
                         <i class="fa-solid fa-chevron-right"></i>
-                    </span>
+                    </a>
                     <a href="#" class="aba-navegacao activa" aria-current="page">
                         <i class="fa-solid fa-memory"></i>
-                        <span>Memória RAM</span>
+                        <span>Detalhes da RAM</span>
                     </a>
                 </nav>
 
@@ -102,7 +99,7 @@
                 </div>
             </header>
 
-            <div class="corpo-painel corpo-painel-ram">
+            <div class="corpo-painel corpo-painel-ram ram-painel-compacto">
 
                 <div class="cabecalho-dashboard cabecalho-dashboard-ram">
                     <h2 id="titulo-maquina-ram">Memória RAM · Máquina --</h2>
@@ -288,6 +285,15 @@
             <div class="modal-corpo" id="conteudo-modal-alertas-ram"></div>
         </div>
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const idMaquina = sessionStorage.ID_MAQUINA || "01";
+            const elBreadcrumb = document.getElementById("breadcrumb-servidor");
+            if (elBreadcrumb) {
+                elBreadcrumb.textContent = `Monitoramento do Servidor (Máquina ${idMaquina})`;
+            }
+        });
+    </script>
 </body>
 
 </html>

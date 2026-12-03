@@ -1635,3 +1635,429 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   AJUSTE VISUAL — DASHBOARD DE RAM
+   Escopo exclusivo: página com body.pagina-ram
+   Objetivo: reduzir a altura total sem alterar dados ou lógica.
+   ========================================================= */
+
+@media (min-width: 1101px) {
+    .pagina-ram {
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    .pagina-ram .conteudo-principal {
+        min-width: 0;
+        min-height: 100vh;
+    }
+
+    .pagina-ram .cabecalho-superior {
+        flex: 0 0 58px;
+        height: 58px;
+        padding: 0 26px;
+    }
+
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        min-height: calc(100vh - 58px);
+        padding: 12px 24px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .pagina-ram .cabecalho-dashboard-ram {
+        margin: 0;
+    }
+
+    .pagina-ram .cabecalho-dashboard-ram h2 {
+        font-size: 19px;
+        letter-spacing: -0.45px;
+    }
+
+    .pagina-ram .ram-bloco-superior {
+        grid-template-columns: minmax(0, 1.25fr) minmax(390px, 1fr);
+        gap: 14px;
+        margin: 0;
+        min-height: 0;
+    }
+
+    .pagina-ram .ram-bloco-inferior {
+        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+        gap: 14px;
+        margin: 0;
+        min-height: 0;
+    }
+
+    .pagina-ram .cartao-ram-composicao,
+    .pagina-ram .cartao-ram-swap,
+    .pagina-ram .cartao-ram-alertas {
+        padding: 13px 15px;
+        border-radius: 11px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    .pagina-ram .cartao-ram-composicao .cabecalho-painel-item,
+    .pagina-ram .cartao-ram-swap .cabecalho-painel-item,
+    .pagina-ram .cartao-ram-alertas .cabecalho-painel-item {
+        margin-bottom: 8px;
+    }
+
+    .pagina-ram .titulo-painel-item h3 {
+        font-size: 14px;
+    }
+
+    .pagina-ram .filtros-grafico {
+        gap: 2px;
+    }
+
+    .pagina-ram .btn-filtro {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .pagina-ram .area-grafico-ram-principal {
+        height: clamp(145px, 22vh, 190px);
+        min-height: 135px;
+        flex: 1 1 auto;
+    }
+
+    .pagina-ram .ram-grade-kpis {
+        gap: 10px;
+    }
+
+    .pagina-ram .cartao-metrica-ram {
+        min-height: 0;
+        padding: 11px 13px;
+        border-radius: 11px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    .pagina-ram .cartao-metrica-ram .topo-cartao-metrica {
+        margin-bottom: 5px;
+    }
+
+    .pagina-ram .info-titulo-metrica {
+        font-size: 11px;
+    }
+
+    .pagina-ram .cartao-metrica-ram .valor-metrica-destaque {
+        font-size: 23px;
+    }
+
+    .pagina-ram .kpi-valor-linha {
+        margin-bottom: 7px;
+    }
+
+    .pagina-ram .kpi-subvalor {
+        font-size: 10px;
+    }
+
+    .pagina-ram .fundo-barra-progresso {
+        height: 6px;
+    }
+
+    .pagina-ram .area-grafico-ram-secundario {
+        height: clamp(130px, 19vh, 165px);
+        min-height: 120px;
+        flex: 1 1 auto;
+    }
+
+    .pagina-ram .lista-alertas-ram {
+        max-height: clamp(115px, 17vh, 150px);
+        gap: 6px;
+    }
+
+    .pagina-ram .lista-alertas-ram .item-alerta-historico {
+        padding: 7px 10px;
+    }
+
+    .pagina-ram .mensagem-alerta {
+        font-size: 11px;
+    }
+
+    .pagina-ram .tempo-alerta {
+        font-size: 10px;
+    }
+}
+
+/* Em telas baixas, compacta mais os gráficos sem cortar os componentes. */
+@media (min-width: 1101px) and (max-height: 780px) {
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 8px;
+    }
+
+    .pagina-ram .area-grafico-ram-principal {
+        height: 145px;
+        min-height: 125px;
+    }
+
+    .pagina-ram .area-grafico-ram-secundario {
+        height: 125px;
+        min-height: 110px;
+    }
+
+    .pagina-ram .lista-alertas-ram {
+        max-height: 115px;
+    }
+
+    .pagina-ram .cartao-metrica-ram {
+        padding: 9px 11px;
+    }
+}
+
+/* Acabamento e espaçamento para telas menores: mantém o scroll natural. */
+@media (max-width: 1100px) {
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        padding: 18px 22px;
+    }
+
+    .pagina-ram .ram-bloco-superior,
+    .pagina-ram .ram-bloco-inferior {
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .pagina-ram .cartao-ram-composicao,
+    .pagina-ram .cartao-ram-swap,
+    .pagina-ram .cartao-ram-alertas,
+    .pagina-ram .cartao-metrica-ram {
+        border-radius: 11px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+}
+
+@media (max-width: 640px) {
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        padding: 14px 12px;
+    }
+
+    .pagina-ram .cabecalho-dashboard-ram h2 {
+        font-size: 17px;
+    }
+
+    .pagina-ram .cabecalho-painel-empilhado {
+        align-items: flex-start;
+    }
+}
+
+
+/* =========================================================
+   REFINAMENTO — DASHBOARD DE RAM EM TELA CHEIA
+   Elementos maiores e melhor distribuição do espaço disponível.
+   Escopo exclusivo: body.pagina-ram
+   ========================================================= */
+
+@media (min-width: 1101px) and (min-height: 760px) {
+    .pagina-ram {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .pagina-ram .layout-aplicacao {
+        height: 100vh;
+        min-height: 0;
+    }
+
+    .pagina-ram .conteudo-principal {
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .pagina-ram .cabecalho-superior {
+        flex: 0 0 64px;
+        height: 64px;
+        padding: 0 30px;
+    }
+
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        height: calc(100vh - 64px);
+        min-height: 0;
+        padding: 18px 28px 20px;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1.12fr) minmax(0, 0.88fr);
+        gap: 16px;
+        justify-content: stretch;
+        overflow: hidden;
+    }
+
+    .pagina-ram .cabecalho-dashboard-ram {
+        margin: 0;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+    }
+
+    .pagina-ram .cabecalho-dashboard-ram h2 {
+        font-size: 22px;
+        letter-spacing: -0.4px;
+    }
+
+    .pagina-ram .ram-bloco-superior,
+    .pagina-ram .ram-bloco-inferior {
+        min-height: 0;
+        height: 100%;
+        margin: 0;
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .pagina-ram .ram-bloco-superior {
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    }
+
+    .pagina-ram .ram-bloco-inferior {
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    }
+
+    .pagina-ram .cartao-ram-composicao,
+    .pagina-ram .cartao-ram-swap,
+    .pagina-ram .cartao-ram-alertas {
+        height: 100%;
+        min-height: 0;
+        padding: 18px 20px;
+        border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.055);
+    }
+
+    .pagina-ram .cartao-ram-composicao .cabecalho-painel-item,
+    .pagina-ram .cartao-ram-swap .cabecalho-painel-item,
+    .pagina-ram .cartao-ram-alertas .cabecalho-painel-item {
+        margin-bottom: 12px;
+    }
+
+    .pagina-ram .titulo-painel-item h3 {
+        font-size: 16px;
+    }
+
+    .pagina-ram .titulo-painel-item {
+        gap: 10px;
+    }
+
+    .pagina-ram .filtros-grafico {
+        gap: 5px;
+    }
+
+    .pagina-ram .btn-filtro {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .pagina-ram .area-grafico-ram-principal {
+        height: auto;
+        min-height: 0;
+        flex: 1 1 0;
+    }
+
+    .pagina-ram .ram-grade-kpis {
+        height: 100%;
+        min-height: 0;
+        gap: 14px;
+        align-content: stretch;
+    }
+
+    .pagina-ram .cartao-metrica-ram {
+        min-height: 0;
+        padding: 16px 17px;
+        border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.055);
+    }
+
+    .pagina-ram .cartao-metrica-ram .topo-cartao-metrica {
+        margin-bottom: 9px;
+        gap: 8px;
+    }
+
+    .pagina-ram .info-titulo-metrica {
+        font-size: 13px;
+    }
+
+    .pagina-ram .icone-metrica {
+        font-size: 16px;
+    }
+
+    .pagina-ram .cartao-metrica-ram .valor-metrica-destaque {
+        font-size: 29px;
+    }
+
+    .pagina-ram .kpi-valor-linha {
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .pagina-ram .kpi-subvalor {
+        font-size: 12px;
+    }
+
+    .pagina-ram .fundo-barra-progresso {
+        height: 8px;
+    }
+
+    .pagina-ram .area-grafico-ram-secundario {
+        height: auto;
+        min-height: 0;
+        flex: 1 1 0;
+    }
+
+    .pagina-ram .lista-alertas-ram {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        gap: 9px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .pagina-ram .lista-alertas-ram .item-alerta-historico {
+        padding: 10px 12px;
+    }
+
+    .pagina-ram .mensagem-alerta {
+        font-size: 12px;
+    }
+
+    .pagina-ram .tempo-alerta {
+        font-size: 11px;
+    }
+}
+
+/* Em monitores baixos, preserva a rolagem da página em vez de cortar conteúdo. */
+@media (min-width: 1101px) and (max-height: 759px) {
+    .pagina-ram {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .pagina-ram .conteudo-principal {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .pagina-ram .corpo-painel.corpo-painel-ram.ram-painel-compacto {
+        height: auto;
+        min-height: calc(100vh - 64px);
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 14px;
+    }
+
+    .pagina-ram .area-grafico-ram-principal {
+        height: 230px;
+        min-height: 210px;
+    }
+
+    .pagina-ram .area-grafico-ram-secundario {
+        height: 190px;
+        min-height: 175px;
+    }
+}

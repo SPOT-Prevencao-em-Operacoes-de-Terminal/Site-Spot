@@ -21,7 +21,7 @@
   <script src="../js/alerta.js" defer></script>
 </head>
 
-<body onload="listarUsuarios()">
+<body onload="validarSessao(); listarUsuarios()">
   <div class="layout-aplicacao">
 
     <aside class="barra-lateral">
@@ -34,6 +34,11 @@
           <i class="fa-solid fa-gear"></i>
           <span>Servidores</span>
         </a>
+
+        <a href="dashHistorica.html" class="item-menu ativo">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Análise Histórica</span>
+                </a>
 
         <a href="#" class="item-menu">
           <i class="fa-solid fa-server"></i>

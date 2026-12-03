@@ -454,6 +454,48 @@ body {
     padding: 18px 20px;
 }
 
+.acao-rodape-kpi {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.indicacao-clique-kpi {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.indicacao-clique-kpi:hover {
+    color: var(--azul-destaque);
+    background-color: #EFF6FF;
+    text-decoration: underline;
+}
+
+.indicacao-clique-kpi:focus-visible {
+    outline: 2px solid var(--azul-destaque);
+    outline-offset: 2px;
+}
+
+.indicacao-clique-kpi i {
+    font-size: 10px;
+    transition: transform 0.2s ease;
+}
+
+.indicacao-clique-kpi:hover i {
+    transform: translateX(2px);
+}
+
 @media (max-width: 1200px) {
     .secao-kpi-metricas {
         grid-template-columns: repeat(2, 1fr);
@@ -1050,6 +1092,7 @@ body {
     }
 }
 
+
 .cabecalho-gargalos {
     display: flex;
     justify-content: space-between;
@@ -1197,4 +1240,262 @@ body {
     .comparacao-load { gap: 8px; }
     .cartao-gargalo, .painel-chart { padding: 18px; }
     .area-chart-cpu { height: 260px; }
+.acoes-cabecalho-cartao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.botao-excluir-maquina {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.botao-excluir-maquina:hover {
+    color: #DC2626;
+    background-color: #FEF2F2;
+}
+
+.caixa-modal-compacta {
+    max-width: 480px;
+}
+
+.icone-titulo-modal.perigo {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #F87171;
+}
+
+.texto-confirmacao-exclusao {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #334155;
+}
+
+.botao-modal-perigo {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background-color: #DC2626;
+    color: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.15s;
+}
+
+.botao-modal-perigo:hover {
+    background-color: #B91C1C;
+}
+
+.botao-modal-perigo:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ---------- Dashboard Detalhada de Memória RAM ---------- */
+.barra-lateral-ram {
+    background-color: #0B213F;
+}
+
+.navegacao-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+
+.separador-breadcrumb {
+    display: flex;
+    align-items: center;
+    color: var(--texto-suave);
+    font-size: 11px;
+    padding: 0 2px;
+}
+
+.corpo-painel-ram {
+    padding: 20px 28px;
+}
+
+.cabecalho-dashboard-ram {
+    margin-bottom: 14px;
+}
+
+.cabecalho-dashboard-ram h2 {
+    font-size: 20px;
+}
+
+.btn-filtro-ram {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-filtro-ram .ponto-legenda {
+    margin-right: 0;
+}
+
+.ram-bloco-superior {
+    display: grid;
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: stretch;
+}
+
+.cartao-ram-composicao,
+.cartao-ram-swap,
+.cartao-ram-alertas {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.cartao-ram-composicao .cabecalho-painel-item,
+.cartao-ram-swap .cabecalho-painel-item,
+.cartao-ram-alertas .cabecalho-painel-item {
+    margin-bottom: 12px;
+}
+
+.ram-grade-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cartao-metrica-ram {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cartao-metrica-ram .topo-cartao-metrica {
+    margin-bottom: 8px;
+    gap: 6px;
+}
+
+.cartao-metrica-ram .valor-metrica-destaque {
+    font-size: 25px;
+    margin-bottom: 0;
+}
+
+.kpi-valor-linha {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.kpi-subvalor {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    white-space: nowrap;
+}
+
+.pagina-ram .etiqueta-normal {
+    background-color: #E6F7ED;
+    color: #1E8E3E;
+}
+
+.pagina-ram .etiqueta-normal .ponto-etiqueta {
+    background-color: #1E8E3E;
+}
+
+.pagina-ram .etiqueta-atencao {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.pagina-ram .etiqueta-atencao .ponto-etiqueta {
+    background-color: #B45309;
+}
+
+.pagina-ram .etiqueta-critica {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.pagina-ram .etiqueta-critica .ponto-etiqueta {
+    background-color: #B91C1C;
+}
+
+.area-grafico-ram-principal {
+    height: 225px;
+    flex: 1;
+    min-height: 205px;
+}
+
+.ram-bloco-inferior {
+    display: grid;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.area-grafico-ram-secundario {
+    height: 200px;
+    flex: 1;
+    min-height: 185px;
+}
+
+.lista-alertas-ram {
+    gap: 8px;
+    max-height: 205px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.lista-alertas-ram .item-alerta-historico {
+    padding: 9px 12px;
+}
+
+.cabecalho-painel-empilhado {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ponto-ram-usada { background-color: #2563EB; }
+.ponto-ram-disponivel { background-color: #10B981; }
+.ponto-ram-cache { background-color: #F59E0B; }
+.ponto-swap { background-color: #EF4444; }
+.ponto-ofensor { background-color: #8B5CF6; }
+
+@media (max-width: 1200px) {
+    .ram-bloco-superior,
+    .ram-bloco-inferior {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .ram-grade-kpis {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .cabecalho-superior {
+        padding: 0 16px;
+    }
+
+    .corpo-painel,
+    .corpo-painel-ram {
+        padding: 20px 16px;
+    }
 }

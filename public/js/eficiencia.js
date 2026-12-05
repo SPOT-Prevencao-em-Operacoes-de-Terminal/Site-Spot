@@ -1,278 +1,618 @@
-// SPOT | Eficiência e capacidade
-// Mantém as rotas existentes; não requer alteração no banco de dados.
-function chaveDe(nome) {
-    const n = (nome || '').toLowerCase();
-    if (n.startsWith('cpu')) return 'cpu';
-    if (n.startsWith('mem') || n.includes('ram')) return 'ram';
-    if (n.startsWith('disco')) return 'disco';
-    if (n.startsWith('rede')) return 'rede';
-    return null;
-}
 const NOME = { cpu: 'CPU', ram: 'Memória RAM', disco: 'Disco', rede: 'Rede' };
 const RECURSOS = ['cpu', 'ram', 'disco', 'rede'];
-const CORES = { cpu: '#3B82F6', ram: '#8B5CF6', disco: '#10B981', rede: '#06B6D4' };
-const COR_ESTADO = { pressao: '#EF4444', ocioso: '#F59E0B', adequado: '#10B981' };
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const DIAS_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-let periodo = 30, recurso = 'cpu', servidores = [], selecionado = null, servidorCarga = 'todos';
-let graficoServidor = null, graficoMediaPico = null;
-const media = valores => valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : 0;
-const fmt = valor => Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-const esc = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const periodo = 7;
+let servidores = [];
+let servidoresCadastrados = [];
+let selecionado = null;
+let recursoSelecionado = null;
+let classificacaoFiltro = 'TODAS';
+let ordenacao = 'criticidade';
+let graficoTendencia = null;
+let graficoComparacao = null;
+let requisicaoGrafico = 0;
 
+const n = valor => valor === null || valor === undefined || valor === '' || Number.isNaN(Number(valor)) ? null : Number(valor);
+const fmt = valor => valor === null || valor === undefined ? '—' : Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const esc = texto => String(texto ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmtValor = (valor, unidade) => `${fmt(valor)}${unidade ? ` ${unidade}` : ''}`;
+
+function idEmpresa() { return sessionStorage.ID_EMPRESA; }
+function chaveDe(linha) {
+    const id = Number(linha.id_componente);
+    const nome = (linha.componente || '').toLowerCase();
+    if (id === 1) return 'cpu';
+    if (id === 2) return 'disco';
+    if (id === 3) return 'ram';
+    return nome.startsWith('rede') ? 'rede' : null;
+}
+function tipoOrigem(valor) {
+    const tipo = String(valor || '').toUpperCase();
+    return ['REAL', 'SIMULADO'].includes(tipo) ? tipo : 'SEM_ORIGEM';
+}
+function comoData(valor) {
+    if (!valor) return null;
+    const data = valor instanceof Date ? valor : new Date(String(valor).replace(' ', 'T'));
+    return Number.isNaN(data.getTime()) ? null : data;
+}
+function textoOrigem(valor) {
+    return ({ REAL: 'Real', SIMULADO: 'Simulado', SEM_ORIGEM: 'Origem não informada' })[tipoOrigem(valor)];
+}
 function inicializarEficiencia() {
     const nome = sessionStorage.NOME_USUARIO;
     if (nome) document.getElementById('b_usuario').textContent = nome;
+    document.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape') {
+            if (!document.getElementById('modal-recomendacoes').hidden) fecharRecomendacoes();
+            if (!document.getElementById('modal-comparacao').hidden) fecharComparacao();
+        }
+    });
     carregar();
 }
-function marcarBotao(botao) {
-    botao.parentElement.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
-    botao.classList.add('ativo');
-}
-function mudarPeriodo(dias, botao) { periodo = dias; marcarBotao(botao); carregar(); }
-function mudarRecurso(chave, botao) { recurso = chave; marcarBotao(botao); desenharComparacao(); carregarCarga(); }
-function empresaLogada() { return sessionStorage.ID_EMPRESA; }
-
+function mudarClassificacao(valor) { classificacaoFiltro = valor; atualizarResumoKpis(); desenharResumo(); }
+function mudarOrdenacao(valor) { ordenacao = valor; desenharResumo(); }
 async function carregar() {
     const aviso = document.getElementById('aviso-eficiencia');
-    if (!empresaLogada()) {
+    aviso.classList.remove('visivel');
+    if (!idEmpresa()) {
         aviso.textContent = 'Sessão sem empresa. Faça login novamente.';
         aviso.classList.add('visivel');
-        document.getElementById('lista-servidores').innerHTML = '<p class="ef-vazio">Não foi possível identificar a empresa.</p>';
         return;
     }
     try {
-        const resp = await fetch(`/eficiencia/resumo/${encodeURIComponent(empresaLogada())}/${periodo}`);
-        if (resp.status === 204) servidores = [];
-        else if (resp.ok) servidores = agrupar(await resp.json());
-        else throw new Error(`HTTP ${resp.status}`);
-        if (!servidores.some(s => s.id === selecionado)) selecionado = servidores[0]?.id ?? null;
-        if (servidorCarga !== 'todos' && !servidores.some(s => String(s.id) === servidorCarga)) servidorCarga = 'todos';
+        const resposta = await fetch(`/eficiencia/resumo/${encodeURIComponent(idEmpresa())}/${periodo}`);
+        if (resposta.status === 204) servidores = [];
+        else if (resposta.ok) servidores = agrupar(await resposta.json());
+        else throw new Error(`HTTP ${resposta.status}`);
+        try {
+            const respostaServidores = await fetch(`/servidores/listar/${encodeURIComponent(idEmpresa())}`);
+            if (respostaServidores.ok) {
+                const cadastrados = await respostaServidores.json();
+                servidoresCadastrados = Array.isArray(cadastrados)
+                    ? cadastrados.map(item => ({ id: Number(item.id), nome: item.hostname || `Servidor ${item.id}` }))
+                        .filter(item => Number.isFinite(item.id) && item.id > 0)
+                    : [];
+            }
+        } catch (erroServidores) {
+            console.warn('Não foi possível carregar a lista completa de servidores:', erroServidores);
+            servidoresCadastrados = [];
+        }
+        atualizarResumoKpis();
         desenharResumo();
     } catch (erro) {
         console.error('Erro ao carregar eficiência:', erro);
-        aviso.textContent = 'Não foi possível carregar os dados de eficiência. Tente novamente.';
+        aviso.textContent = 'Não foi possível carregar os dados de eficiência.';
         aviso.classList.add('visivel');
     }
-    carregarCarga();
 }
 
 function agrupar(linhas) {
     const mapa = new Map();
-    linhas.forEach(l => {
-        const k = chaveDe(l.componente);
-        if (!k) return;
-        const id = Number(l.id_servidor);
-        if (!mapa.has(id)) mapa.set(id, { id, nome: l.hostname || `Servidor ${id}`, recursos: {} });
-        const limite = Number(l.limite) > 0 ? Number(l.limite) : 100;
-        const bruto = Number(l.media) || 0;
-        const pctLimite = Number(l.pct_acima_limite) || 0;
-        // Todas as barras são relativas ao limite configurado, inclusive rede.
-        mapa.get(id).recursos[k] = {
-            mediaBruta: bruto, picoBruto: Number(l.pico) || 0, limite,
-            usoPct: bruto / limite * 100, picoPct: (Number(l.pico) || 0) / limite * 100,
-            pctLimite
+    linhas.forEach(linha => {
+        const chave = chaveDe(linha);
+        if (!chave) return;
+        const id = Number(linha.id_servidor);
+        if (!mapa.has(id)) mapa.set(id, { id, nome: linha.hostname || `Servidor ${id}`, origem: tipoOrigem(linha.tipo_origem), recursos: {} });
+        const limite = n(linha.limite_operacional);
+        const media = n(linha.media);
+        const acima = Number(linha.leituras_acima_limite) || 0;
+        const recurso = {
+            unidade: linha.unidade_medida || (chave === 'rede' ? 'MiB/s' : '%'), media, pico: n(linha.pico), limite,
+            ultimaLeitura: comoData(linha.ultima_leitura),
+            total: Number(linha.total_leituras) || 0, acima, pctAcima: n(linha.pct_acima_limite) || 0,
+            diasLeitura: Number(linha.dias_com_leitura) || 0, diasAcima: Number(linha.dias_com_excedencia) || 0,
+            mediaVsLimite: limite > 0 && media !== null ? media / limite * 100 : null,
+            picoVsLimite: limite > 0 && n(linha.pico) !== null ? Number(linha.pico) / limite * 100 : null,
+            capacidade: n(linha.capacidade_fisica), unidadeCapacidade: linha.unidade_capacidade || null,
+            identificadorCapacidade: linha.identificador_capacidade || null
         };
+        mapa.get(id).recursos[chave] = recurso;
     });
-    return Array.from(mapa.values()).map(s => {
-        const itens = Object.entries(s.recursos);
-        const sobPressao = itens.filter(([, r]) => r.pctLimite >= 20);
-        const ociosos = itens.filter(([k, r]) => ['cpu', 'ram'].includes(k) && r.usoPct < 30 && r.pctLimite < 5);
-        s.faixaSegura = itens.length ? media(itens.map(([, r]) => 100 - r.pctLimite)) : 100;
-        s.usoMedio = itens.length ? media(itens.map(([, r]) => r.usoPct)) : 0;
-        s.pressao = sobPressao.length > 0;
-        s.ocioso = ociosos.length > 0;
-        s.estado = s.pressao ? 'pressao' : s.ocioso ? 'ocioso' : 'adequado';
-        s.prioridade = Math.max(0, ...itens.map(([, r]) => r.pctLimite));
-        return s;
-    }).sort((a, b) => (b.pressao - a.pressao) || (b.prioridade - a.prioridade) || (b.ocioso - a.ocioso) || a.nome.localeCompare(b.nome));
+
+    return Array.from(mapa.values()).map(servidor => {
+        const recursos = Object.entries(servidor.recursos);
+        recursos.forEach(([chave, recurso]) => {
+            recurso.pressaoRecorrente = recurso.pctAcima >= 20 && recurso.diasAcima >= 2;
+            recurso.excedenciaSemRecorrencia = recurso.acima > 0 && !recurso.pressaoRecorrente;
+            recurso.baixaUtilizacao = ['cpu', 'ram'].includes(chave) && recurso.unidade === '%'
+                && recurso.media !== null && recurso.media < 30 && recurso.pctAcima < 5 && recurso.diasLeitura >= 2;
+        });
+        servidor.pressao = recursos.some(([, recurso]) => recurso.pressaoRecorrente);
+        servidor.excedencia = recursos.some(([, recurso]) => recurso.excedenciaSemRecorrencia);
+        servidor.subutilizacao = recursos.some(([, recurso]) => recurso.baixaUtilizacao);
+        servidor.baixa = !servidor.pressao && !servidor.excedencia && servidor.subutilizacao;
+        servidor.estado = servidor.pressao ? 'pressao' : servidor.excedencia ? 'verificar' : servidor.baixa ? 'baixa' : 'adequado';
+        servidor.prioridade = Math.max(0, ...recursos.map(([, recurso]) => recurso.pressaoRecorrente ? recurso.pctAcima : 0));
+        servidor.maiorRelativo = Math.max(0, ...recursos.map(([, recurso]) => recurso.mediaVsLimite || 0));
+        servidor.totalLeituras = recursos.reduce((total, [, recurso]) => total + recurso.total, 0);
+        servidor.ultimaLeitura = recursos.map(([, recurso]) => recurso.ultimaLeitura).filter(Boolean)
+            .sort((a, b) => b.getTime() - a.getTime())[0] || null;
+        return servidor;
+    });
 }
 
-function origem(s) {
-    const n = s.nome.toLowerCase();
-    if (n === 'pop-os') return { texto: 'Dado real', tipo: 'real' };
-    if (n.startsWith('sim-')) return { texto: 'Simulado', tipo: 'simulado' };
-    return { texto: 'Origem não identificada', tipo: 'neutro' };
+function servidoresPorOrigem() { return servidores; }
+function servidoresFiltrados() {
+    const porOrigem = servidoresPorOrigem();
+    const filtrados = classificacaoFiltro === 'TODAS' ? porOrigem : porOrigem.filter(servidor => servidor.estado === classificacaoFiltro);
+    return [...filtrados].sort((a, b) => {
+        if (ordenacao === 'consumo') return b.maiorRelativo - a.maiorRelativo || a.nome.localeCompare(b.nome);
+        return (b.pressao - a.pressao) || (b.prioridade - a.prioridade) || (b.excedencia - a.excedencia)
+            || (b.baixa - a.baixa) || b.maiorRelativo - a.maiorRelativo || a.nome.localeCompare(b.nome);
+    });
 }
-function resumoTexto(s) {
-    const alertas = Object.entries(s.recursos).filter(([, r]) => r.pctLimite >= 20).sort((a, b) => b[1].pctLimite - a[1].pctLimite);
-    if (alertas.length) {
-        const [k, r] = alertas[0];
-        return `${NOME[k]} acima do limite em ${fmt(r.pctLimite)}% das leituras`;
-    }
-    const baixos = Object.entries(s.recursos).filter(([k, r]) => ['cpu', 'ram'].includes(k) && r.usoPct < 30 && r.pctLimite < 5);
-    if (baixos.length) return `${baixos.map(([k]) => NOME[k]).join(' e ')} com possível capacidade ociosa`;
-    return 'Recursos dentro da faixa analisada';
+function classeEstado(estado) { return estado === 'verificar' ? 'excedencia' : estado; }
+function rotuloEstado(estado) { return ({ pressao: 'Sobrecarga', verificar: 'Atenção', baixa: 'Ocioso', adequado: 'Normal' })[estado]; }
+function estadoRecurso(recurso) {
+    if (!recurso) return 'sem_dados';
+    if (recurso.pressaoRecorrente) return 'pressao';
+    if (recurso.acima > 0) return 'verificar';
+    if (recurso.baixaUtilizacao) return 'baixa';
+    return 'adequado';
 }
+function rotuloEstadoRecurso(estado) {
+    return ({ pressao: 'Sobrecarga', verificar: 'Atenção', baixa: 'Ocioso', adequado: 'Normal', sem_dados: 'Sem dados' })[estado];
+}
+function recursosProblematicos(servidor) {
+    return RECURSOS.map(chave => ({ chave, recurso: servidor.recursos[chave], estado: estadoRecurso(servidor.recursos[chave]) }))
+        .filter(item => ['pressao', 'verificar'].includes(item.estado));
+}
+
+function atualizarResumoKpis() {
+    const base = servidoresFiltrados();
+    document.getElementById('kpi-total').textContent = fmt(servidoresCadastrados.length || servidores.length);
+    document.getElementById('kpi-pressao').textContent = fmt(base.filter(s => s.pressao).length);
+    document.getElementById('kpi-atencao').textContent = fmt(base.filter(s => s.excedencia).length);
+    document.getElementById('kpi-ocioso').textContent = fmt(base.filter(s => s.subutilizacao).length);
+}
+
 function desenharResumo() {
-    const pressao = servidores.filter(s => s.pressao).length;
-    const ocioso = servidores.filter(s => s.ocioso).length;
-    const faixa = media(servidores.map(s => s.faixaSegura));
-    document.getElementById('kpi-servidores').textContent = servidores.length;
-    document.getElementById('kpi-pressao').textContent = pressao;
-    document.getElementById('kpi-ocioso').textContent = ocioso;
-    document.getElementById('kpi-faixa').textContent = servidores.length ? `${fmt(faixa)}%` : '—';
-    document.getElementById('contador-servidores').textContent = servidores.length;
-    atualizarFiltroCarga();
-    desenharLista();
-    desenharDetalhe();
-    desenharComparacao();
+    const filtrados = servidoresFiltrados();
+    if (!filtrados.some(servidor => servidor.id === selecionado)) {
+        selecionado = filtrados[0]?.id ?? null;
+        recursoSelecionado = null;
+    }
+    desenharLista(filtrados);
+    const servidor = filtrados.find(item => item.id === selecionado);
+    desenharDetalhes(servidor);
+    if (!document.getElementById('modal-comparacao').hidden) desenharComparacao();
 }
-function desenharLista() {
-    const el = document.getElementById('lista-servidores');
-    if (!servidores.length) { el.innerHTML = '<p class="ef-vazio">Sem leituras no período selecionado.</p>'; return; }
-    el.innerHTML = servidores.map(s => {
-        const orig = origem(s);
-        const label = s.estado === 'pressao' ? 'Pressão' : s.estado === 'ocioso' ? 'Ociosidade possível' : 'Adequado';
-        const comps = ['cpu', 'ram', 'disco'].filter(k => s.recursos[k]).map(k => {
-            const r = s.recursos[k], width = Math.max(0, Math.min(r.usoPct, 100));
-            return `<div class="ef-mini-recurso"><span>${NOME[k]}</span><span class="ef-trilho"><i style="width:${width}%;background:${CORES[k]}"></i></span><b>${fmt(r.usoPct)}%</b></div>`;
-        }).join('');
-        return `<button class="ef-servidor ${selecionado === s.id ? 'selecionado' : ''}" onclick="selecionarServidor(${s.id})" aria-pressed="${selecionado === s.id}">
-            <span class="ef-servidor-cab"><b>${esc(s.nome)}</b><span class="ef-estado ${s.estado}">${label}</span></span>
-            <span class="ef-origem ${orig.tipo}">${orig.texto}</span><span class="ef-servidor-motivo">${esc(resumoTexto(s))}</span>
-            <span class="ef-mini-lista">${comps}</span></button>`;
-    }).join('');
-}
-function atualizarFiltroCarga() {
-    const seletor = document.getElementById('filtro-servidor-carga');
-    const opcoes = servidores.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('');
-    seletor.innerHTML = `<option value="todos">Toda a frota</option>${opcoes}`;
-    seletor.value = servidorCarga;
-}
-function selecionarServidor(id) {
-    selecionado = Number(id);
-    servidorCarga = String(id);
-    atualizarFiltroCarga();
-    desenharLista();
-    desenharDetalhe();
-    carregarCarga();
-}
-function mudarServidorCarga(valor) {
-    servidorCarga = valor;
-    if (valor !== 'todos') selecionado = Number(valor);
-    desenharLista();
-    desenharDetalhe();
-    carregarCarga();
-}
-function recomendacao(k, r) {
-    if (r.pctLimite >= 20) return { estado: 'pressao', titulo: 'Investigar capacidade', texto: `Limite excedido em ${fmt(r.pctLimite)}% das leituras. Verifique picos, tendência e impacto no serviço antes de ampliar recursos.` };
-    if (['cpu', 'ram'].includes(k) && r.usoPct < 30 && r.pctLimite < 5) return { estado: 'ocioso', titulo: 'Avaliar dimensionamento', texto: `Uso médio equivalente a ${fmt(r.usoPct)}% do limite configurado. Confirme os picos e horários de maior carga antes de reduzir capacidade.` };
-    return { estado: 'adequado', titulo: 'Acompanhar configuração', texto: 'Sem recorrência relevante acima do limite no período analisado.' };
-}
-function desenharDetalhe() {
-    const s = servidores.find(x => x.id === selecionado);
-    const corpo = document.getElementById('detalhe-servidor');
-    const origemEl = document.getElementById('origem-servidor');
-    if (!s) {
-        document.getElementById('titulo-servidor').textContent = 'Análise do servidor';
-        document.getElementById('subtitulo-servidor').textContent = 'Selecione um servidor para avaliar seus recursos.';
-        origemEl.hidden = true;
-        corpo.innerHTML = '<div class="ef-vazio">Selecione um servidor na lista.</div>';
-        if (graficoServidor) { graficoServidor.destroy(); graficoServidor = null; }
+
+function desenharLista(filtrados) {
+    const lista = document.getElementById('lista-servidores');
+    if (!filtrados.length) {
+        lista.innerHTML = '<p class="ef-vazio">Nenhum servidor corresponde aos filtros selecionados.</p>';
         return;
     }
-    const orig = origem(s);
-    document.getElementById('titulo-servidor').textContent = s.nome;
-    document.getElementById('subtitulo-servidor').textContent = `Resumo de ${periodo} dias · médias comparadas ao limite configurado`;
-    origemEl.hidden = false; origemEl.className = `ef-origem ${orig.tipo}`; origemEl.textContent = orig.texto;
-    const linhas = RECURSOS.map(k => {
-        const r = s.recursos[k];
-        if (!r) return `<div class="ef-recurso-detalhe"><div class="ef-recurso-nome"><b>${NOME[k]}</b><span class="ef-sem-dados">Sem leituras</span></div></div>`;
-        const rec = recomendacao(k, r), width = Math.max(0, Math.min(r.usoPct, 100));
-        const unidade = k === 'rede' ? ' MB/s' : '%';
-        return `<div class="ef-recurso-detalhe"><div class="ef-recurso-nome"><b>${NOME[k]}</b><span class="ef-estado ${rec.estado}">${rec.estado === 'pressao' ? 'Pressão' : rec.estado === 'ocioso' ? 'Possível ociosidade' : 'Adequado'}</span></div>
-            <div class="ef-recurso-valores"><span>Média <b>${fmt(r.mediaBruta)}${unidade}</b></span><span>Pico <b>${fmt(r.picoBruto)}${unidade}</b></span><span>Limite <b>${fmt(r.limite)}${unidade}</b></span></div>
-            <div class="ef-trilho ef-trilho-grande"><i style="width:${width}%;background:${COR_ESTADO[rec.estado]}"></i><span class="ef-limite-marcador" title="Limite configurado"></span></div>
-            <p class="ef-recomendacao ${rec.estado}"><b>${rec.titulo}:</b> ${rec.texto}</p></div>`;
+    lista.innerHTML = filtrados.map(servidor => {
+        const componentesComDados = RECURSOS.filter(chave => servidor.recursos[chave]).length;
+        const problemas = recursosProblematicos(servidor);
+        const origemBadge = servidor.origem !== 'SEM_ORIGEM'
+            ? `<span class="ef-origem ${servidor.origem.toLowerCase()}">${textoOrigem(servidor.origem)}</span>` : '';
+        const etiquetas = problemas.length ? problemas.map(({ chave, recurso, estado }) =>
+            `<span class="ef-etiqueta-problema ${classeEstado(estado)}"><b>${NOME[chave]}</b>${fmtValor(recurso.media, recurso.unidade)} · ${rotuloEstadoRecurso(estado)}</span>`
+        ).join('') : '<span class="ef-sem-problema">Nenhum componente acima do limite</span>';
+        return `<button class="ef-servidor ${selecionado === servidor.id ? 'selecionado' : ''}" onclick="selecionarServidor(${servidor.id})" aria-pressed="${selecionado === servidor.id}">
+            <span class="ef-servidor-cab"><b>${esc(servidor.nome)}</b><span class="ef-estado ${classeEstado(servidor.estado)}">${rotuloEstado(servidor.estado)}</span></span>
+            <span class="ef-etiquetas-problema">${etiquetas}</span>
+            <span class="ef-servidor-resumo">${origemBadge}<span>${componentesComDados}/4 componentes</span><span>${fmt(servidor.totalLeituras)} leituras</span></span>
+        </button>`;
     }).join('');
-    corpo.innerHTML = `<div class="ef-detalhe-kpis"><div><span>Utilização média do limite</span><b>${fmt(s.usoMedio)}%</b></div><div><span>Leituras dentro dos limites</span><b>${fmt(s.faixaSegura)}%</b></div></div><div class="ef-recursos-detalhe">${linhas}</div><p class="ef-nota">A média não mostra sozinha os picos nem garante capacidade de sobra. Valide tendências e horários críticos antes de alterar o servidor.</p>`;
 }
 
+function selecionarServidor(id) {
+    selecionado = Number(id);
+    recursoSelecionado = null;
+    desenharResumo();
+}
+function selecionarRecurso(chave) {
+    recursoSelecionado = chave;
+    const servidor = servidores.find(item => item.id === selecionado);
+    if (!servidor) return;
+    desenharCardsComponentes(servidor);
+    desenharGraficoVazio('Carregando histórico real…');
+    carregarTendencia(servidor, chave);
+}
+
+function desenharDetalhes(servidor) {
+    const titulo = document.getElementById('titulo-servidor');
+    const origem = document.getElementById('origem-servidor');
+    if (!servidor) {
+        titulo.textContent = 'Selecione um servidor.';
+        origem.hidden = true;
+        document.getElementById('ultima-atualizacao').textContent = 'Última leitura —';
+        document.getElementById('resumo-servidor').innerHTML = '<div class="ef-vazio">Os componentes aparecerão aqui.</div>';
+        document.getElementById('lista-recomendacoes').innerHTML = '<div class="ef-vazio">Selecione um servidor para ver recomendações.</div>';
+        document.getElementById('servidor-modal-recomendacoes').textContent = '';
+        document.getElementById('abrir-recomendacoes').disabled = true;
+        document.getElementById('subtitulo-grafico').textContent = 'Selecione um componente para ver o histórico diário.';
+        document.getElementById('componente-grafico').textContent = '—';
+        desenharGraficoVazio('Selecione um servidor.');
+        return;
+    }
+    titulo.textContent = servidor.nome;
+    origem.hidden = servidor.origem === 'SEM_ORIGEM';
+    if (!origem.hidden) {
+        origem.className = `ef-origem ${servidor.origem.toLowerCase()}`;
+        origem.textContent = textoOrigem(servidor.origem);
+    }
+    document.getElementById('ultima-atualizacao').textContent = servidor.ultimaLeitura
+        ? `Última leitura ${servidor.ultimaLeitura.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}`
+        : 'Última leitura indisponível';
+    document.getElementById('abrir-recomendacoes').disabled = false;
+
+    const maisPrioritario = estado => RECURSOS.filter(chave => estadoRecurso(servidor.recursos[chave]) === estado)
+        .sort((a, b) => (servidor.recursos[b]?.pctAcima || 0) - (servidor.recursos[a]?.pctAcima || 0)
+            || (servidor.recursos[b]?.diasAcima || 0) - (servidor.recursos[a]?.diasAcima || 0))[0];
+    const candidato = maisPrioritario('pressao') || maisPrioritario('verificar') || RECURSOS.filter(chave => servidor.recursos[chave])
+        .sort((a, b) => (servidor.recursos[b]?.total || 0) - (servidor.recursos[a]?.total || 0))[0] || null;
+    if (!servidor.recursos[recursoSelecionado]) recursoSelecionado = candidato;
+    desenharCardsComponentes(servidor);
+    desenharRecomendacoes(servidor);
+    if (recursoSelecionado) {
+        desenharGraficoVazio('Carregando histórico real…');
+        carregarTendencia(servidor, recursoSelecionado);
+    } else {
+        document.getElementById('subtitulo-grafico').textContent = 'Não há componente com dados neste período.';
+        document.getElementById('componente-grafico').textContent = '—';
+        desenharGraficoVazio('Sem dados históricos para este servidor.');
+    }
+}
+
+function desenharCardsComponentes(servidor) {
+    const cards = RECURSOS.map(chave => {
+        const recurso = servidor.recursos[chave];
+        const estado = estadoRecurso(recurso);
+        const classe = estado === 'sem_dados' ? 'sem-dados' : classeEstado(estado);
+        const selecionadoCss = chave === recursoSelecionado ? ' selecionado' : '';
+        const conteudo = recurso
+            ? `<div class="ef-componente-media"><strong>${fmtValor(recurso.media, recurso.unidade)}</strong><span>Média</span></div>
+               <div class="ef-componente-metricas"><span>Limite <b>${fmtValor(recurso.limite, recurso.unidade)}</b></span><span>Acima <b>${fmt(recurso.acima)}/${fmt(recurso.total)}</b></span></div>
+               ${recurso.capacidade !== null ? `<div class="ef-componente-capacidade">Capacidade física: <b>${fmtValor(recurso.capacidade, recurso.unidadeCapacidade)}${recurso.identificadorCapacidade ? ` · ${esc(recurso.identificadorCapacidade)}` : ''}</b></div>` : ''}`
+            : '<div class="ef-componente-sem-dados">Sem leituras no período</div>';
+        return `<button class="ef-componente-card ${classe}${selecionadoCss}" onclick="selecionarRecurso('${chave}')" aria-pressed="${chave === recursoSelecionado}" ${recurso ? '' : 'disabled'}>
+            <span class="ef-componente-topo"><b>${NOME[chave]}</b><span class="ef-estado ${classe}">${rotuloEstadoRecurso(estado)}</span></span>${conteudo}</button>`;
+    }).join('');
+    document.getElementById('resumo-servidor').innerHTML = `<div class="ef-componente-grade">${cards}</div>`;
+}
+
+function textoInvestigacao(chave, estado) {
+    const investigacoes = {
+        cpu: 'Identifique processos de maior consumo e verifique tarefas dispensáveis. Se a demanda legítima continuar recorrente, avalie otimização ou capacidade adicional.',
+        ram: 'Identifique processos que mais usam memória e investigue possíveis vazamentos. Considere ampliar RAM somente se a demanda recorrente justificar.',
+        disco: 'Verifique arquivos, logs e temporários que ocupam espaço; avalie arquivamento ou expansão conforme a necessidade observada.',
+        rede: 'Investigue o volume e as origens do tráfego e verifique gargalos de comunicação antes de considerar mudanças na infraestrutura.'
+    };
+    if (estado === 'pressao') return investigacoes[chave];
+    if (estado === 'verificar') return 'Houve leitura acima do limite, mas sem recorrência suficiente para classificar como sobrecarga. Confira o histórico e monitore novas ocorrências.';
+    if (estado === 'baixa') return 'A média ficou baixa em vários dias. Confira a finalidade e os períodos de pico antes de considerar reduzir recursos; os dados não confirmam desperdício.';
+    return '';
+}
+function desenharRecomendacoes(servidor) {
+    const container = document.getElementById('lista-recomendacoes');
+    document.getElementById('servidor-modal-recomendacoes').textContent = `${servidor.nome} · últimos ${periodo} dias`;
+    const recomendaveis = RECURSOS.map(chave => ({ chave, recurso: servidor.recursos[chave], estado: estadoRecurso(servidor.recursos[chave]) }))
+        .filter(item => ['pressao', 'verificar', 'baixa'].includes(item.estado));
+    if (!recomendaveis.length) {
+        container.innerHTML = '<div class="ef-recomendacao-normal"><span class="ef-estado adequado">Normal</span><p>Não há ocorrências acima do limite neste período. Mantenha o acompanhamento.</p></div>';
+        return;
+    }
+    const ordem = { pressao: 0, verificar: 1, baixa: 2 };
+    recomendaveis.sort((a, b) => ordem[a.estado] - ordem[b.estado]
+        || (b.recurso?.pctAcima || 0) - (a.recurso?.pctAcima || 0));
+    container.innerHTML = recomendaveis.map(({ chave, recurso, estado }) => {
+        const prioridade = estado === 'pressao' ? 'Alta' : estado === 'verificar' ? 'Média' : 'Análise';
+        const classe = classeEstado(estado);
+        const resumo = recurso ? `Média ${fmtValor(recurso.media, recurso.unidade)} · acima do limite ${fmt(recurso.acima)} de ${fmt(recurso.total)} leituras válidas` : '';
+        return `<article class="ef-recomendacao ${classe}"><div class="ef-recomendacao-cab"><b>${NOME[chave]}</b><span class="ef-prioridade ${classe}">Prioridade ${prioridade}</span></div>
+            <div class="ef-recomendacao-situacao"><span class="ef-estado ${classe}">${rotuloEstadoRecurso(estado)}</span><span>${resumo}</span></div>
+            <div class="ef-justificativa"><b>Por que essa recomendação?</b><p>${justificarRecomendacao(recurso, estado)}</p></div>
+            <div class="ef-acoes-sugeridas"><b>Ações sugeridas</b><p>${textoInvestigacao(chave, estado)}</p></div></article>`;
+    }).join('');
+}
+
+function justificarRecomendacao(recurso, estado) {
+    if (!recurso) return 'Não há leituras válidas suficientes para justificar uma recomendação.';
+    const total = recurso.total;
+    const acima = recurso.acima;
+    const pct = recurso.pctAcima;
+    const dias = recurso.diasAcima;
+    const media = fmtValor(recurso.media, recurso.unidade);
+    const limite = fmtValor(recurso.limite, recurso.unidade);
+    if (estado === 'pressao') {
+        const frequencia = acima === total && total > 0
+            ? `Todas as ${fmt(total)} leituras válidas ficaram no limite ou acima dele.`
+            : `${fmt(acima)} de ${fmt(total)} leituras (${fmt(pct)}%) ficaram no limite ou acima dele.`;
+        return `A média foi ${media} frente ao limite operacional de ${limite}. ${frequencia} A excedência ocorreu em ${fmt(dias)} dias distintos, atendendo ao critério atual de recorrência.`;
+    }
+    if (estado === 'verificar') {
+        return `${fmt(acima)} de ${fmt(total)} leituras (${fmt(pct)}%) atingiram ou ultrapassaram o limite de ${limite}; a média foi ${media} e a excedência ocorreu em ${fmt(dias)} dia(s) distinto(s). O sinal ainda não atende ao critério de sobrecarga recorrente (pelo menos 20% das leituras e excedência em 2 ou mais dias).`;
+    }
+    return `A média foi ${media}, abaixo de 30%, com leituras em ${fmt(recurso.diasLeitura)} dias; ${fmt(acima)} de ${fmt(total)} leituras (${fmt(pct)}%) ficaram no limite ou acima dele. Esse padrão sugere investigar possível subutilização; não confirma desperdício.`;
+}
+
+function abrirRecomendacoes() {
+    const modal = document.getElementById('modal-recomendacoes');
+    if (document.getElementById('abrir-recomendacoes').disabled) return;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.querySelector('.ef-modal-fechar').focus();
+}
+function fecharRecomendacoes() {
+    const modal = document.getElementById('modal-recomendacoes');
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    document.getElementById('abrir-recomendacoes').focus();
+}
+function fecharRecomendacoesFundo(evento) {
+    if (evento.target.id === 'modal-recomendacoes') fecharRecomendacoes();
+}
+
+function resumoComparativo(servidor) {
+    let total = 0;
+    let acima = 0;
+    for (const chave of RECURSOS) {
+        const recurso = servidor.recursos[chave];
+        if (!recurso || recurso.limite === null || !Number.isFinite(recurso.total) || recurso.total <= 0) continue;
+        if (!Number.isFinite(recurso.acima) || recurso.acima < 0 || recurso.acima > recurso.total) continue;
+        total += recurso.total;
+        acima += recurso.acima;
+    }
+    const componentesAtencao = RECURSOS.filter(chave => ['pressao', 'verificar'].includes(estadoRecurso(servidor.recursos[chave]))).length;
+    return { total, acima, percentual: total > 0 ? acima / total * 100 : null, componentesAtencao };
+}
+
+function corComparacao(servidor) {
+    if (servidor.pressao) return '#DC2626';
+    if (servidor.excedencia) return '#D97706';
+    if (servidor.baixa) return '#2563EB';
+    return '#10B981';
+}
+
+const rotulosPercentualComparacao = {
+    id: 'rotulosPercentualComparacao',
+    afterDatasetsDraw(chart) {
+        const contexto = chart.ctx;
+        const barras = chart.getDatasetMeta(0).data;
+        const valores = chart.data.datasets[0].data;
+        contexto.save();
+        contexto.font = '600 11px Inter, sans-serif';
+        contexto.fillStyle = '#334155';
+        contexto.textAlign = 'left';
+        contexto.textBaseline = 'middle';
+        barras.forEach((barra, indice) => {
+            const valor = Number(valores[indice]);
+            if (!Number.isFinite(valor)) return;
+            const ponto = barra.getProps(['x', 'y'], true);
+            const rotulo = `${fmt(valor)}%`;
+            const largura = contexto.measureText(rotulo).width;
+            if (ponto.x + largura + 10 > chart.width) {
+                contexto.textAlign = 'right';
+                contexto.fillText(rotulo, ponto.x - 6, ponto.y);
+                contexto.textAlign = 'left';
+            } else {
+                contexto.fillText(rotulo, ponto.x + 7, ponto.y);
+            }
+        });
+        contexto.restore();
+    }
+};
 
 function desenharComparacao() {
-    const canvas = document.getElementById('grafico-media-pico');
-    if (!canvas) return;
-    if (graficoMediaPico) { graficoMediaPico.destroy(); graficoMediaPico = null; }
-    if (!servidores.length) return;
-
-    const valores = servidores.map(s => s.recursos[recurso]?.picoPct ?? null);
-    const maxValor = Math.max(100, ...valores.filter(v => v !== null));
-    const maxEixo = Math.ceil(maxValor / 20) * 20;
-    const linhaLimite = {
-        id: 'linhaLimiteConfigurado',
-        afterDatasetsDraw(chart) {
-            const escala = chart.scales.x;
-            const x = escala.getPixelForValue(100);
-            const { top, bottom, left, right } = chart.chartArea;
-            if (x < left || x > right) return;
-            const ctx = chart.ctx;
-            ctx.save();
-            ctx.beginPath();
-            ctx.setLineDash([5, 4]);
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.5;
-            ctx.moveTo(x, top);
-            ctx.lineTo(x, bottom);
-            ctx.stroke();
-            ctx.restore();
-        }
-    };
-    graficoMediaPico = new Chart(canvas, {
+    const vazio = document.getElementById('comparacao-sem-dados');
+    const wrap = document.querySelector('.ef-grafico-comparacao-wrap');
+    if (graficoComparacao) { graficoComparacao.destroy(); graficoComparacao = null; }
+    const dadosPorId = new Map(servidoresPorOrigem().map(servidor => [servidor.id, servidor]));
+    const todos = new Map(servidoresCadastrados.map(item => [item.id, dadosPorId.get(item.id) || {
+        id: item.id, nome: item.nome, origem: 'SEM_ORIGEM', recursos: {},
+        pressao: false, excedencia: false, baixa: false
+    }]));
+    servidoresPorOrigem().forEach(servidor => { if (!todos.has(servidor.id)) todos.set(servidor.id, servidor); });
+    const lista = Array.from(todos.values()).map(servidor => ({ servidor, ...resumoComparativo(servidor) }))
+        .sort((a, b) => (b.percentual ?? -1) - (a.percentual ?? -1) || a.servidor.nome.localeCompare(b.servidor.nome));
+    const comDados = lista.filter(item => item.percentual !== null);
+    const semDados = lista.filter(item => item.percentual === null);
+    vazio.hidden = true;
+    vazio.textContent = '';
+    wrap.hidden = false;
+    if (!comDados.length) {
+        wrap.hidden = true;
+        vazio.textContent = semDados.length
+            ? `Sem dados recentes para comparar: ${semDados.map(item => item.servidor.nome).join(', ')}.`
+            : 'Não há servidores cadastrados para comparar.';
+        vazio.hidden = false;
+        return;
+    }
+    if (typeof Chart === 'undefined') {
+        wrap.hidden = true;
+        vazio.textContent = 'O gráfico comparativo não pôde ser carregado.';
+        vazio.hidden = false;
+        return;
+    }
+    if (semDados.length) {
+        vazio.innerHTML = `<b>Sem dados recentes:</b> ${semDados.map(item => esc(item.servidor.nome)).join(', ')}.`;
+        vazio.hidden = false;
+    }
+    wrap.style.height = `${Math.max(300, Math.min(1100, comDados.length * 48 + 90))}px`;
+    const ctx = document.getElementById('grafico-comparacao').getContext('2d');
+    graficoComparacao = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: servidores.map(s => s.nome),
-            datasets: [
-                { label: 'Média do período', data: servidores.map(s => s.recursos[recurso]?.usoPct ?? null), backgroundColor: '#3B82F6', borderRadius: 3, maxBarThickness: 13 },
-                { label: 'Pico do período', data: valores, backgroundColor: '#F59E0B', borderRadius: 3, maxBarThickness: 13 }
-            ]
+            labels: comDados.map(item => item.servidor.nome),
+            datasets: [{
+                label: 'Leituras acima dos limites',
+                data: comDados.map(item => item.percentual),
+                backgroundColor: comDados.map(item => corComparacao(item.servidor)),
+                borderColor: comDados.map((item, index) => index === 0 ? '#0F3277' : corComparacao(item.servidor)),
+                borderWidth: comDados.map((_, index) => index === 0 ? 2 : 0),
+                borderRadius: 5,
+                barThickness: 22,
+                maxBarThickness: 28,
+                breakdown: comDados.map(item => ({ acima: item.acima, total: item.total, componentes: item.componentesAtencao }))
+            }]
         },
         options: {
             indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            layout: { padding: { right: 42 } },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.x === null ? 'sem dados' : `${fmt(c.parsed.x)}% do limite`}` } }
+                tooltip: { callbacks: {
+                    label: context => ` Acima dos limites: ${fmt(context.parsed.x)}%`,
+                    afterLabel: context => {
+                        const item = context.dataset.breakdown[context.dataIndex];
+                        return [`Leituras acima: ${fmt(item.acima)} de ${fmt(item.total)}`, `Componentes com sobrecarga/atenção: ${item.componentes}`];
+                    }
+                } }
             },
             scales: {
-                x: { beginAtZero: true, max: maxEixo, title: { display: true, text: '% do limite configurado' }, ticks: { callback: v => `${v}%`, color: '#64748B' }, grid: { color: '#E2E8F0' } },
-                y: { ticks: { color: '#475569', autoSkip: false }, grid: { display: false } }
+                x: { min: 0, max: 100, ticks: { stepSize: 20, callback: valor => `${valor}%` }, grid: { color: '#E9EEF5' } },
+                y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11 } } }
             }
         },
-        plugins: [linhaLimite]
+        plugins: [rotulosPercentualComparacao]
     });
-    document.querySelector('.ef-chart-wrap').style.height = `${Math.max(220, servidores.length * 54 + 60)}px`;
 }
 
-async function carregarCarga() {
+function abrirComparacao() {
+    const modal = document.getElementById('modal-comparacao');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    desenharComparacao();
+    modal.querySelector('.ef-modal-fechar').focus();
+}
+function fecharComparacao() {
+    const modal = document.getElementById('modal-comparacao');
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = document.getElementById('modal-recomendacoes').hidden ? '' : 'hidden';
+    if (graficoComparacao) { graficoComparacao.destroy(); graficoComparacao = null; }
+    document.getElementById('abrir-comparacao').focus();
+}
+function fecharComparacaoFundo(evento) {
+    if (evento.target.id === 'modal-comparacao') fecharComparacao();
+}
+
+function desenharGraficoVazio(mensagem) {
+    requisicaoGrafico++;
+    if (graficoTendencia) { graficoTendencia.destroy(); graficoTendencia = null; }
+    document.getElementById('mensagem-grafico').textContent = mensagem;
+    document.getElementById('mensagem-grafico').hidden = false;
+}
+async function carregarTendencia(servidor, chave) {
+    const req = ++requisicaoGrafico;
+    const nome = NOME[chave];
+    document.getElementById('componente-grafico').textContent = nome;
+    document.getElementById('subtitulo-grafico').textContent = `${servidor.nome} · últimos ${periodo} dias`;
+    if (typeof Chart === 'undefined') { desenharGraficoVazio('O gráfico não pôde ser carregado.'); return; }
     try {
-        const filtroServidor = servidorCarga === 'todos' ? '' : `/${encodeURIComponent(servidorCarga)}`;
-        const resp = await fetch(`/eficiencia/carga/${encodeURIComponent(empresaLogada())}/${periodo}/${recurso}${filtroServidor}`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        desenharCarga(await resp.json());
+        const resposta = await fetch(`/eficiencia/tendencia/${encodeURIComponent(idEmpresa())}/${periodo}/${chave}/${servidor.id}`);
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        const linhas = await resposta.json();
+        if (req !== requisicaoGrafico) return;
+        if (!Array.isArray(linhas) || linhas.length < 2) { desenharGraficoVazio('Histórico insuficiente para mostrar uma tendência: são necessárias leituras em pelo menos dois dias.'); return; }
+        desenharGrafico(servidor, chave, linhas);
     } catch (erro) {
-        console.error('Erro ao carregar perfil de carga:', erro);
-        document.getElementById('insight-carga').textContent = 'Não foi possível carregar o perfil de carga.';
+        if (req !== requisicaoGrafico) return;
+        console.error('Erro ao carregar tendência:', erro);
+        desenharGraficoVazio('Não foi possível carregar o histórico deste componente.');
     }
 }
-function desenharCarga(dados) {
-    const grade = {};
-    dados.forEach(d => { grade[`${d.dia_semana}-${d.hora}`] = { media: Number(d.media), n: Number(d.leituras), dia: Number(d.dia_semana), hora: Number(d.hora) }; });
-    const celulas = Object.values(grade), maximo = recurso === 'rede' ? Math.max(0.0001, ...celulas.map(c => c.media)) : 100;
-    let html = '<div></div>' + Array.from({ length: 24 }, (_, h) => `<div class="rot">${h % 3 === 0 ? `${h}h` : ''}</div>`).join('');
-    for (let d = 1; d <= 7; d++) {
-        html += `<div class="rot rot-dia">${DIAS[d - 1]}</div>`;
-        for (let h = 0; h < 24; h++) {
-            const c = grade[`${d}-${h}`];
-            if (!c) { html += '<div class="cel vazio"></div>'; continue; }
-            const alfa = (0.12 + 0.88 * Math.min(c.media / maximo, 1)).toFixed(2);
-            const u = '% do limite';
-            html += `<div class="cel" style="opacity:${alfa}" title="${DIAS_LONGO[d - 1]}, ${h}h: ${fmt(c.media)}${u} · ${c.n} leituras"></div>`;
+function desenharGrafico(servidor, chave, linhas) {
+    if (graficoTendencia) graficoTendencia.destroy();
+    const recurso = servidor.recursos[chave];
+    const unidade = recurso?.unidade || linhas[0]?.unidade_medida || '';
+    const rotulos = linhas.map(linha => {
+        const data = new Date(`${linha.dia}T00:00:00`);
+        return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    });
+    const medias = linhas.map(linha => n(linha.media_diaria));
+    const picos = linhas.map(linha => n(linha.pico_diario));
+    const limites = linhas.map(linha => n(linha.limite_operacional));
+    document.getElementById('mensagem-grafico').hidden = true;
+    const ctx = document.getElementById('grafico-tendencia').getContext('2d');
+    graficoTendencia = new Chart(ctx, {
+        type: 'line',
+        data: { labels: rotulos, datasets: [
+            { label: 'Média diária', data: medias, borderColor: '#2563EB', backgroundColor: '#2563EB1A', borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, tension: .25, fill: true },
+            { label: 'Pico diário', data: picos, borderColor: '#0F3277', backgroundColor: '#0F3277', borderWidth: 1.5, pointRadius: 2, pointHoverRadius: 4, tension: 0, borderDash: [4, 4] },
+            { label: 'Limite operacional', data: limites, borderColor: '#DC2626', backgroundColor: '#DC2626', borderWidth: 1.5, pointRadius: 0, tension: 0, borderDash: [6, 4] }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, padding: 14 } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)} ${unidade}` } } },
+            scales: { y: { beginAtZero: true, ...(unidade === '%' ? { max:100 } : {}), title: { display: !!unidade, text: unidade }, grid: { color: '#E9EEF5' } }, x: { grid: { display: false } } } }
+    });
+}
+
+// ---------- RELATÓRIO (PDF) ----------
+let gerandoRelatorio = false;
+
+function definirStatusRelatorio(texto, tipo) {
+    const status = document.getElementById('status-relatorio');
+    status.textContent = texto;
+    status.className = 'ef-relatorio-status' + (tipo ? ' ' + tipo : '');
+}
+
+function abrirRelatorio() {
+    document.getElementById('descricao-relatorio').textContent = `Últimos ${periodo} dias · dados disponíveis da empresa`;
+    definirStatusRelatorio('', '');
+    document.getElementById('modal-relatorio').hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('btn-relatorio-baixar').focus();
+}
+
+function fecharRelatorio() {
+    const modal = document.getElementById('modal-relatorio');
+    if (modal.hidden || gerandoRelatorio) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+}
+
+function fecharRelatorioFundo(evento) { if (evento.target.id === 'modal-relatorio') fecharRelatorio(); }
+document.addEventListener('keydown', evento => { if (evento.key === 'Escape') fecharRelatorio(); });
+
+async function gerarRelatorio() {
+    if (gerandoRelatorio) return;
+    if (!idEmpresa()) { definirStatusRelatorio('Sessão sem empresa. Faça login novamente.', 'erro'); return; }
+
+    const botao = document.getElementById('btn-relatorio-baixar');
+    gerandoRelatorio = true;
+    botao.disabled = true;
+    definirStatusRelatorio('Gerando relatório… isso pode levar alguns segundos.', '');
+    try {
+        const url = `/eficiencia/relatorio/${encodeURIComponent(idEmpresa())}/${periodo}?modo=download&origem=TODOS`;
+        const resposta = await fetch(url, { method: 'POST' });
+        if (!resposta.ok) {
+            const erro = await resposta.json().catch(() => ({}));
+            throw new Error(erro.mensagem || (resposta.status === 404
+                ? 'Rota do relatório não encontrada no servidor. Confira a rota e reinicie o Node.'
+                : `Não foi possível gerar o relatório (HTTP ${resposta.status}).`));
         }
+        const arquivo = await resposta.blob();
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(arquivo);
+        link.download = `relatorio_eficiencia_${new Date().toISOString().slice(0, 10)}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+        definirStatusRelatorio('PDF gerado. O download deve começar em instantes.', 'ok');
+    } catch (erro) {
+        definirStatusRelatorio(erro.message || 'Não foi possível gerar o relatório.', 'erro');
+    } finally {
+        gerandoRelatorio = false;
+        botao.disabled = false;
     }
-    document.getElementById('mapa-calor').innerHTML = html;
-    const insight = document.getElementById('insight-carga');
-    if (!celulas.length) { insight.textContent = `Sem leituras de ${NOME[recurso]} no período.`; return; }
-    const pico = celulas.reduce((a, b) => b.media > a.media ? b : a);
-    const escopo = servidorCarga === 'todos' ? 'da frota' : `do servidor ${servidores.find(s => String(s.id) === servidorCarga)?.nome || ''}`;
-    insight.textContent = `Maior média de ${NOME[recurso]} ${escopo}: ${DIAS_LONGO[pico.dia - 1]}, por volta das ${pico.hora}h (${fmt(pico.media)}% do limite).`;
 }
+
+window.inicializarEficiencia = inicializarEficiencia;
+window.mudarClassificacao = mudarClassificacao;
+window.mudarOrdenacao = mudarOrdenacao;
+window.selecionarServidor = selecionarServidor;
+window.selecionarRecurso = selecionarRecurso;
+window.abrirRecomendacoes = abrirRecomendacoes;
+window.fecharRecomendacoes = fecharRecomendacoes;
+window.fecharRecomendacoesFundo = fecharRecomendacoesFundo;
+window.abrirComparacao = abrirComparacao;
+window.fecharComparacao = fecharComparacao;
+window.fecharComparacaoFundo = fecharComparacaoFundo;
+window.gerarRelatorio = gerarRelatorio;

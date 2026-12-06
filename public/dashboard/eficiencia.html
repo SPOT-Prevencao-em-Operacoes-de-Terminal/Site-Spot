@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Eficiência dos Recursos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/eficiencia.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+</head>
+<body onload="inicializarEficiencia()">
+<div class="layout-aplicacao">
+    <aside class="barra-lateral">
+        <div class="area-marca"><img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo"></div>
+        <nav class="menu-lateral">
+            <a href="cardsAdmin.html" class="item-menu"><i class="fa-solid fa-gear"></i><span>Servidores</span></a>
+            <a href="eficiencia.html" class="item-menu ativo"><i class="fa-solid fa-gauge-high"></i><span>Eficiência dos Recursos</span></a>
+            <a href="#" class="item-menu"><i class="fa-solid fa-server"></i><span>Cadastrar Nova Máquina</span></a>
+            <a href="cadastroUser.html" class="item-menu"><i class="fa-solid fa-user-plus"></i><span>Cadastrar Novo Usuário</span></a>
+        </nav>
+        <div class="rodape-lateral"><div class="linha-rodape"></div><p>Mais controle,<br>menos riscos.</p></div>
+    </aside>
+    <main class="conteudo-principal">
+        <header class="cabecalho-superior">
+            <nav class="navegacao-cabecalho"><a href="#" class="aba-navegacao activa"><i class="fa-solid fa-gauge-high"></i><span>Eficiência dos Recursos</span></a></nav>
+            <div class="perfil-usuario"><div class="avatar-usuario"><i class="fa-solid fa-user"></i></div><span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
+                <div class="menu-dropdown-usuario" id="menu-dropdown-usuario"><a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()"><i class="fa-solid fa-right-from-bracket"></i></a></div>
+            </div>
+        </header>
+        <div class="corpo-painel eficiencia-pagina">
+            <section class="ef-cabecalho">
+                <div><div class="linha-destaque"></div><h1>Eficiência dos servidores</h1></div>
+                <button type="button" class="ef-botao-recomendacoes" onclick="abrirRelatorio()"><i class="fa-solid fa-file-pdf"></i> Relatório</button>
+            </section>
+            <div id="aviso-eficiencia" class="ef-aviso" role="status"></div>
+
+            <section class="ef-kpis" aria-label="Resumo da infraestrutura">
+                <article class="ef-kpi"><span>Total de servidores</span><strong id="kpi-total">—</strong><i class="fa-solid fa-server"></i></article>
+                <article class="ef-kpi pressao"><span>Sobrecarga recorrente</span><strong id="kpi-pressao">—</strong><i class="fa-solid fa-triangle-exclamation"></i></article>
+                <article class="ef-kpi atencao"><span>Requerem atenção</span><strong id="kpi-atencao">—</strong><i class="fa-solid fa-eye"></i></article>
+                <article class="ef-kpi ocioso"><span>Possível subutilização</span><strong id="kpi-ocioso">—</strong><i class="fa-solid fa-arrow-trend-down"></i></article>
+            </section>
+            <section class="ef-layout-principal">
+                <article class="ef-painel ef-lista-painel">
+                    <div class="ef-painel-titulo ef-prioridade-cabecalho">
+                        <div><h2>Prioridades de dimensionamento</h2><p>Selecione um servidor para investigar os componentes.</p></div>
+                        <div class="ef-controles-lista">
+                            <label class="ef-filtro">Situação
+                                <select id="filtro-classificacao" onchange="mudarClassificacao(this.value)">
+                                    <option value="TODAS">Todas</option><option value="pressao">Sobrecarga</option><option value="verificar">Atenção</option><option value="baixa">Ocioso</option><option value="adequado">Normal</option>
+                                </select>
+                            </label>
+                            <label class="ef-filtro">Ordenar
+                                <select id="ordenacao-servidores" onchange="mudarOrdenacao(this.value)">
+                                    <option value="criticidade">Criticidade</option><option value="consumo">Maior média</option>
+                                </select>
+                            </label>
+                            <button id="abrir-comparacao" class="ef-botao-recomendacoes ef-botao-comparacao" onclick="abrirComparacao()"><i class="fa-solid fa-chart-bar"></i> Comparar servidores</button>
+                        </div>
+                    </div>
+                    <div id="lista-servidores" class="ef-lista-servidores"><p class="ef-vazio">Carregando servidores…</p></div>
+                    <div class="ef-legenda"><span><i class="pressao"></i>Sobrecarga</span><span><i class="excedencia"></i>Atenção</span><span><i class="baixa"></i>Ocioso</span><span><i class="adequado"></i>Normal</span></div>
+                </article>
+
+                <div class="ef-coluna-detalhe">
+                    <article class="ef-painel ef-detalhe-painel">
+                        <div class="ef-painel-titulo ef-titulo-detalhe"><div><h2>Situação dos componentes</h2><p id="titulo-servidor">Selecione um servidor.</p></div><div class="ef-acoes-detalhe"><div class="ef-meta-servidor"><span id="origem-servidor" class="ef-origem" hidden></span><span id="ultima-atualizacao" class="ef-atualizacao">Última leitura —</span></div><button id="abrir-recomendacoes" class="ef-botao-recomendacoes" onclick="abrirRecomendacoes()" disabled><i class="fa-solid fa-lightbulb"></i> Recomendações de ação</button></div></div>
+                        <div id="resumo-servidor" class="ef-detalhe-conteudo"><div class="ef-vazio">Os componentes aparecerão aqui.</div></div>
+                    </article>
+                    <article class="ef-painel ef-grafico-painel">
+                        <div class="ef-painel-titulo ef-titulo-grafico"><div><h2>Tendência de utilização</h2><p id="subtitulo-grafico">Selecione um componente para ver o histórico diário.</p></div><span id="componente-grafico" class="ef-chip-componente">—</span></div>
+                        <div class="ef-grafico-wrap"><canvas id="grafico-tendencia" aria-label="Gráfico de tendência de utilização"></canvas><div id="mensagem-grafico" class="ef-grafico-mensagem">Selecione um servidor.</div></div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<div id="modal-recomendacoes" class="ef-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-recomendacoes" hidden onclick="fecharRecomendacoesFundo(event)">
+    <section class="ef-modal-conteudo">
+        <header class="ef-modal-cabecalho"><div><span class="ef-modal-sobretitulo">AÇÕES SUGERIDAS</span><h2 id="titulo-modal-recomendacoes">Recomendações de ação</h2><p id="servidor-modal-recomendacoes"></p></div><button class="ef-modal-fechar" onclick="fecharRecomendacoes()" aria-label="Fechar recomendações"><i class="fa-solid fa-xmark"></i></button></header>
+        <div id="lista-recomendacoes" class="ef-recomendacoes"><div class="ef-vazio">Selecione um servidor para ver recomendações.</div></div>
+        <p class="ef-modal-nota">As recomendações orientam a investigação. Os dados não identificam sozinhos a causa de um consumo elevado.</p>
+    </section>
+</div>
+<div id="modal-comparacao" class="ef-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-comparacao" hidden onclick="fecharComparacaoFundo(event)">
+    <section class="ef-modal-conteudo ef-modal-comparacao-conteudo">
+        <header class="ef-modal-cabecalho"><div><span class="ef-modal-sobretitulo">VISÃO COMPARATIVA</span><h2 id="titulo-modal-comparacao">Comparar servidores</h2><p id="subtitulo-modal-comparacao">Percentual de leituras acima dos limites operacionais nos últimos 7 dias.</p></div><button class="ef-modal-fechar" onclick="fecharComparacao()" aria-label="Fechar comparação"><i class="fa-solid fa-xmark"></i></button></header>
+        <div id="comparacao-sem-dados" class="ef-comparacao-vazio" hidden></div>
+        <div class="ef-grafico-comparacao-wrap"><canvas id="grafico-comparacao" aria-label="Percentual de leituras acima dos limites por servidor"></canvas></div>
+        <div class="ef-legenda ef-legenda-comparacao" aria-label="Significado das cores do gráfico">
+            <span><i class="pressao"></i>Sobrecarga recorrente</span>
+            <span><i class="excedencia"></i>Atenção</span>
+            <span><i class="baixa"></i>Ocioso</span>
+            <span><i class="adequado"></i>Normal</span>
+        </div>
+        <p class="ef-modal-nota">O percentual usa a soma das leituras acima do limite dividida pela soma das leituras válidas dos componentes com limite configurado. A cor acompanha a situação calculada para cada servidor.</p>
+    </section>
+</div>
+<!-- RELATÓRIO: modal para gerar e baixar o PDF -->
+<div id="modal-relatorio" class="ef-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-relatorio" hidden onclick="fecharRelatorioFundo(event)">
+    <section class="ef-modal-conteudo ef-modal-estreito">
+        <header class="ef-modal-cabecalho"><div><span class="ef-modal-sobretitulo">RELATÓRIO</span><h2 id="titulo-modal-relatorio">Relatório de eficiência</h2><p id="descricao-relatorio"></p></div><button class="ef-modal-fechar" onclick="fecharRelatorio()" aria-label="Fechar relatório"><i class="fa-solid fa-xmark"></i></button></header>
+        <div class="ef-relatorio-opcoes">
+            <button type="button" id="btn-relatorio-baixar" class="ef-relatorio-opcao" onclick="gerarRelatorio()"><i class="fa-solid fa-download"></i><b>Baixar PDF</b><span>Gera o relatório e salva no seu computador.</span></button>
+        </div>
+        <p id="status-relatorio" class="ef-relatorio-status" role="status"></p>
+        <p class="ef-modal-nota">O relatório usa os dados disponíveis para a empresa no período selecionado.</p>
+    </section>
+</div>
+<script src="../js/eficiencia.js"></script>
+</body>
+</html>

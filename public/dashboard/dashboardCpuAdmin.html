@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Visão Aprofundada da CPU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Reaproveita o CSS-base do projeto. Ajuste o caminho caso esta página fique em outra pasta. -->
+    <!-- IMPORTANTE: copie os estilos complementares fornecidos para dashboards.css. -->
+    <link rel="stylesheet" href="./../css/dashboards.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+    <script src="../js/alerta.js" defer></script>
+    
+</head>
+<body onload="/* validarSessao(); */ inicializarDashboardGargalos()">
+<div class="layout-aplicacao">
+    <aside class="barra-lateral">
+        <div class="area-marca"><img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo"></div>
+        <nav class="menu-lateral">
+            <a href="cardsAdmin.html" class="item-menu"><i class="fa-solid fa-gear"></i><span>Servidores</span></a>
+            <a href="dashHistorica.html" class="item-menu ativo">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Análise Histórica</span>
+                </a>
+            <a href="#" class="item-menu"><i class="fa-solid fa-server"></i><span>Cadastrar Nova Máquina</span></a>
+            <a href="info_contato_admin.html" class="item-menu"><i class="fa-solid fa-address-book"></i><span>Informações de Contato</span></a>
+            <a href="cadastroUser.html" class="item-menu"><i class="fa-solid fa-user-plus"></i><span>Cadastrar Novo Usuário</span></a>
+        </nav>
+        <div class="rodape-lateral">
+            <div class="linha-rodape"></div>
+            <p>Encontrou alguma irregularidade?
+                <a href="https://spotsystemmonitoring.atlassian.net/jira/software/form/f4f1029a-17f9-4b6a-bf14-4c41de5b8d0c?atlOrigin=eyJpIjoiNmZjOWIyNjVlYTVhNDA1NmI1NTEwMzkxNjYyNmI4MDciLCJwIjoiaiJ9" target="_blank" style="color:#D1D5DB;">Clique aqui</a> e informe nossa equipe.
+            </p>
+        </div>
+    </aside>
+
+    <main class="conteudo-principal">
+        <header class="cabecalho-superior">
+            <nav class="navegacao-cabecalho">
+                <a href="cardsAdmin.html" class="aba-navegacao"><i class="fa-solid fa-server"></i><span>Visão Geral dos Servidores</span></a>
+                <a href="#" class="aba-navegacao"><i class="fa-solid fa-chevron-right"></i></a>
+                <a href="dashboardAdmin.html" class="aba-navegacao"><i class="fa-solid fa-desktop"></i><span id="breadcrumb-servidor">Monitoramento do Servidor</span></a>
+                <a href="#" class="aba-navegacao"><i class="fa-solid fa-chevron-right"></i></a>
+                <a href="#" class="aba-navegacao activa"><i class="fa-solid fa-microchip"></i><span>Detalhes da CPU</span></a>
+            </nav>
+            <div class="perfil-usuario">
+                <div class="avatar-usuario"><i class="fa-solid fa-user"></i></div>
+                <span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
+                <div class="menu-dropdown-usuario" id="menu-dropdown-usuario">
+                    <a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()"><i class="fa-solid fa-right-from-bracket"></i></a>
+                </div>
+            </div>
+        </header>
+
+        <div class="corpo-painel">
+            <div class="cabecalho-gargalos">
+                <div class="cabecalho-dashboard">
+                    <h2 id="titulo-maquina"> Visão aprofundada da CPU</h2>
+                    <p>Fila de execução, espera de I/O e distribuição de processamento por núcleo.</p>
+                </div>
+                <div class="meta-maquina" id="meta-nucleos">Núcleos lógicos: <strong id="valor-nucleos">8</strong></div>
+            </div>
+
+            <section class="secao-kpi-gargalos">
+                <!-- INTEGRAÇÃO BACKEND: inject Load Average 1m no valor-kpi-load-1; status no status-kpi-load; 5m/15m nos respectivos IDs. -->
+                <article class="cartao-gargalo">
+                    <div class="topo-cartao-metrica">
+                        <div class="info-titulo-metrica"><i class="fa-solid fa-list-ol icone-metrica"></i><span>Fila de execução (Load Average)</span></div>
+                        <div class="container-etiqueta">
+                            <span id="status-kpi-load" class="etiqueta-estado etiqueta-normal"><span class="ponto-etiqueta"></span>Normal</span>
+                        </div>
+                    </div>
+                    <div class="valor-gargalo" id="valor-kpi-load-1">1.80</div>
+                    <div class="comparacao-load">
+                        <div class="mini-load">Load 5 min<strong id="valor-kpi-load-5">1.45</strong></div>
+                        <div class="mini-load">Load 15 min<strong id="valor-kpi-load-15">1.10</strong></div>
+                        <div class="mini-load">Núcleos<strong id="valor-kpi-load-nucleos">8</strong></div>
+                    </div>
+                    <p class="detalhe-gargalo info-oculta" id="explicacao-load">Load Average aproxima a quantidade de tarefas executáveis ou aguardando recursos. Se a fila sustentada supera os núcleos disponíveis, tarefas disputam processamento e podem aumentar a latência do TOS.</p>
+                    <div class="legenda-estados info-oculta" id="legenda-status-load">
+                        <span><i class="ponto-etiqueta ponto-verde"></i>OK / Normal</span>
+                        <span><i class="ponto-etiqueta ponto-amarelo"></i>Alerta / Atenção</span>
+                        <span><i class="ponto-etiqueta ponto-vermelho"></i>Crítico</span>
+                    </div>
+                    <p class="texto-limites info-oculta" id="parametros-load">Parâmetro de referência: alerta quando Load Average está a 2.0 de diferença de atingir o número de núcleos, crítico quando Load Average supera o número de núcleos.</p>
+                    <button type="button" class="btn-mais-informacoes" data-info-target="explicacao-load,legenda-status-load,parametros-load" aria-expanded="false">Mais informações</button>
+                </article>
+
+                <!-- INTEGRAÇÃO BACKEND: inject iowait percentual em valor-kpi-iowait e estado em status-kpi-iowait. -->
+                <article class="cartao-gargalo">
+                    <div class="topo-cartao-metrica">
+                        <div class="info-titulo-metrica"><i class="fa-solid fa-hard-drive icone-metrica"></i><span>Tempo de espera de I/O (iowait)</span></div>
+                        <div class="container-etiqueta">
+                            <span id="status-kpi-iowait" class="etiqueta-estado etiqueta-normal"><span class="ponto-etiqueta"></span>Normal</span>
+                        </div>
+                    </div>
+                    <div class="valor-gargalo" id="valor-kpi-iowait">3.2%</div>
+                    <div class="fundo-barra-progresso-iowat"><div class="preenchimento-barra-progresso-iowat" id="barra-kpi-iowait" style="width:3.2%;"></div></div>
+                    <p class="detalhe-gargalo info-oculta" id="explicacao-iowait">iowait representa o tempo em que a CPU fica sem executar tarefas enquanto aguarda operações de I/O. Valores altos podem apontar para gargalo de armazenamento, IOPS ou consultas pesadas — não necessariamente falta de CPU.</p>
+                    <div class="legenda-estados info-oculta" id="legenda-status-iowait">
+                        <span><i class="ponto-etiqueta ponto-verde"></i>OK / Normal</span>
+                        <span><i class="ponto-etiqueta ponto-amarelo"></i>Alerta / Atenção</span>
+                        <span><i class="ponto-etiqueta ponto-vermelho"></i>Crítico</span>
+                    </div>
+                    <p class="texto-limites info-oculta" id="parametros-iowait">Referência inicial: normal abaixo de 5%; atenção de 5% a 15%; crítico acima de 15%. Correlacione com latência e throughput do disco.</p>
+                    <button type="button" class="btn-mais-informacoes" data-info-target="explicacao-iowait,legenda-status-iowait,parametros-iowait" aria-expanded="false">Mais informações</button>
+                </article>
+            </section>
+
+            <section class="grade-graficos-cpu">
+                <article class="painel-chart">
+                    <div class="cabecalho-painel-item">
+                        <div class="titulo-painel-item"><i class="fa-solid fa-microchip"></i><h3>Uso individual por Core</h3></div>
+                    </div>
+                    <p class="subtitulo-chart info-oculta" id="explicacao-cores">Uso por núcleo lógico pode revelar uma thread saturada ou distribuição desigual que a média geral da CPU não mostra.</p>
+                    <!-- INTEGRAÇÃO BACKEND: array cpu_per_core (0-100) alimenta o canvas grafico-cores-cpu. -->
+                    <div class="area-chart-cpu" id="container-grafico-cores-cpu"><canvas id="grafico-cores-cpu"></canvas></div>
+                    <div  id="legenda-status-cores">
+                        <span><i class="ponto-etiqueta ponto-verde, ponto-legenda" style="background:#1ea149"></i>OK / Normal: &lt; 50%</span>
+                        <span><i class="ponto-etiqueta ponto-amarelo, ponto-legenda" style="background:#F59E0B"></i>Alerta / Atenção: 50–70%</span>
+                        <span><i class="ponto-etiqueta ponto-vermelho, ponto-legenda" style="background:#EF4444"></i>Crítico: &gt; 70%</span>
+                    </div>
+                    <p class="texto-limites info-oculta" id="parametros-cores">Faixas de visualização (configuráveis): normal abaixo de 50%; atenção de 50% a 80%; crítico acima de 80%.</p>
+                </article>
+
+                <article class="painel-chart">
+                    <div class="cabecalho-painel-item">
+                        <div class="titulo-painel-item"><i class="fa-solid fa-chart-line"></i><h3>Load Average vs. capacidade</h3></div>
+                    </div>
+                    <p class="subtitulo-chart info-oculta" id="explicacao-historico-load">Acompanhe a evolução dos Load Averages de 1, 5 e 15 minutos contra a capacidade nominal de núcleos, para identificar tendência de fila antes de uma saturação persistente.</p>
+                    <!-- INTEGRAÇÃO BACKEND: histórico labels + load_1m/load_5m/load_15m; capacidade calculada a partir de cores. -->
+                    <div class="area-chart-cpu" id="container-grafico-load-historico"><canvas id="grafico-load-historico"></canvas></div>
+                    <div id="legenda-historico-load">
+                        <span><i class="ponto-legenda" style="background:#1D4ED8"></i>Load 1 min</span>
+                        <span><i class="ponto-legenda" style="background:#60A5FA"></i>Load 5 min</span>
+                        <span><i class="ponto-legenda" style="background:#93C5FD"></i>Load 15 min</span>
+                        <span><i class="ponto-legenda" style="background:#64748B"></i>Capacidade (núcleos)</span>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".btn-mais-informacoes").forEach(function (botao) {
+            botao.addEventListener("click", function () {
+                const ids = botao.dataset.infoTarget.split(",");
+                const elementos = ids.map(id => document.getElementById(id)).filter(Boolean);
+                const abrir = botao.getAttribute("aria-expanded") !== "true";
+                elementos.forEach(el => el.classList.toggle("info-oculta", !abrir));
+                botao.setAttribute("aria-expanded", String(abrir));
+                botao.textContent = abrir ? "Menos informações" : "Mais informações";
+            });
+        });
+    });
+
+    const MAX_PONTOS_HISTORICO_LOAD = 15;
+    let graficoCoresCPU = null;
+    let graficoHistoricoLoad = null;
+    let intervaloCoresCPU = null;
+
+    // OBJETO DE EXEMPLO DA ROTA:
+    // {
+    //   "machine_id": "01", "cores": 8, "load_average": {"1m": 5.2, "5m": 4.1, "15m": 3.8},
+    //   "iowait_percent": 8.4, "cpu_per_core": [45, 82, 30, 65, 50, 28, 90, 40],
+    //   "history": [{"timestamp": "10:00", "load_1m": 2.1, "load_5m": 1.8, "load_15m": 1.5}, ...]
+    // }
+    // CENTRAL DE INTEGRAÇÃO: chamar atualizarDashboardGargalosCPU(dadosRota) quando receber o JSON do backend.
+    function atualizarDashboardGargalosCPU(dadosRota) {
+        if (!dadosRota || typeof dadosRota !== "object") return;
+        const cores = Number(dadosRota.cores ?? 8);
+        const load = dadosRota.load_average || {};
+        const load1 = Number(load["1m"] ?? 0);
+        const load5 = Number(load["5m"] ?? 0);
+        const load15 = Number(load["15m"] ?? 0);
+        const iowait = Number(dadosRota.iowait_percent ?? 0);
+        const coresUsage = Array.isArray(dadosRota.cpu_per_core) ? dadosRota.cpu_per_core : [];
+
+        // KPIs e status: IDs explicitamente identificados no HTML.
+        document.getElementById("titulo-maquina").textContent = `Visão Aprofundada da CPU - Máquina ${dadosRota.machine_id ?? (sessionStorage.ID_MAQUINA || "01")}`;
+        document.getElementById("valor-nucleos").textContent = cores;
+        if (dadosRota.load_average) {
+            atualizarCardLoadAverage(load1, load5, load15, cores);
+        }
+        if (dadosRota.iowait_percent !== undefined && dadosRota.iowait_percent !== null) {
+            atualizarCardIowait(iowait, 15);
+        }
+
+        // Atualiza gráfico de barras: cada elemento do array corresponde a um core lógico.
+        atualizarGraficoCoresCPU(coresUsage);
+
+        // Atualiza gráfico histórico e linha de capacidade. Histórico pode ser vazio; nesse caso, KPIs seguem atualizados.
+        const historico = Array.isArray(dadosRota.history) ? dadosRota.history : [];
+        if (graficoHistoricoLoad && historico.length) {
+            graficoHistoricoLoad.data.labels = historico.map(item => item.timestamp);
+            graficoHistoricoLoad.data.datasets[0].data = historico.map(item => item.load_1m);
+            graficoHistoricoLoad.data.datasets[1].data = historico.map(item => item.load_5m);
+            graficoHistoricoLoad.data.datasets[2].data = historico.map(item => item.load_15m);
+            graficoHistoricoLoad.data.datasets[3].data = historico.map(() => cores);
+            graficoHistoricoLoad.update();
+        }
+    }
+
+    function corPorFaixa(valor, limiteAtencao, limiteCritico) {
+        if (valor > limiteCritico) return "#EF4444";
+        if (valor >= limiteAtencao) return "#F59E0B";
+        return "#10B981";
+    }
+
+    function atualizarStatusEtiqueta(id, valor, limiteAtencao, limiteCritico) {
+        const el = document.getElementById(id);
+        let classe = "etiqueta-normal", texto = "Normal";
+        if (valor > limiteCritico) { classe = "etiqueta-critica"; texto = "Crítico"; }
+        else if (valor >= limiteAtencao) { classe = "etiqueta-atencao"; texto = "Atenção"; }
+        el.className = `etiqueta-estado ${classe}`;
+        el.innerHTML = `<span class="ponto-etiqueta"></span>${texto}`;
+    }
+
+    function atualizarGraficoCoresCPU(coresUsage) {
+        if (!graficoCoresCPU || !Array.isArray(coresUsage)) return;
+        graficoCoresCPU.data.labels = coresUsage.map((_, index) => `Core ${index}`);
+        graficoCoresCPU.data.datasets[0].data = coresUsage;
+        graficoCoresCPU.data.datasets[0].backgroundColor = coresUsage.map(valor => corPorFaixa(valor, 50, 80));
+        graficoCoresCPU.update();
+    }
+
+    async function carregarUsoPorCore() {
+        const idMaquina = sessionStorage.ID_MAQUINA;
+        if (!idMaquina) {
+            console.warn("ID_MAQUINA não encontrado no sessionStorage. Consulta de uso por core ignorada.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/dashCPU/uso-cores/${idMaquina}`);
+            if (!response.ok) {
+                throw new Error(`Erro HTTP ${response.status} ao buscar uso por core.`);
+            }
+
+            const dados = await response.json();
+            if (Array.isArray(dados.cpu_per_core)) {
+                atualizarGraficoCoresCPU(dados.cpu_per_core);
+            }
+        } catch (erro) {
+            console.error("Falha ao carregar uso individual por core:", erro);
+        }
+    }
+
+    function atualizarCardIowait(iowait, limiteCritico = 15) {
+        const valor = Number(iowait);
+        const limite = Number(limiteCritico) || 15;
+        if (Number.isNaN(valor)) return;
+
+        const largura = Math.max(0, Math.min(valor, 100));
+        document.getElementById("valor-kpi-iowait").textContent = `${valor.toFixed(1)}%`;
+        document.getElementById("barra-kpi-iowait").style.width = `${largura}%`;
+        atualizarStatusEtiqueta("status-kpi-iowait", valor, 5, limite);
+    }
+
+    async function carregarIowait() {
+        const idMaquina = sessionStorage.ID_MAQUINA;
+        if (!idMaquina) {
+            console.warn("ID_MAQUINA não encontrado no sessionStorage. Consulta de IOWait ignorada.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/dashCPU/iowait/${idMaquina}`);
+            if (!response.ok) {
+                throw new Error(`Erro HTTP ${response.status} ao buscar IOWait.`);
+            }
+
+            const dados = await response.json();
+            if (dados.iowait === null || dados.iowait === undefined || Number.isNaN(Number(dados.iowait))) {
+                throw new Error("Valor de IOWait inválido ou ausente na resposta.");
+            }
+
+            atualizarCardIowait(dados.iowait, dados.limite_critico);
+        } catch (erro) {
+            console.error("Falha ao carregar IOWait:", erro);
+        }
+    }
+
+    function atualizarCardLoadAverage(load1, load5, load15, nucleos) {
+        const v1 = Number(load1);
+        const v5 = Number(load5);
+        const v15 = Number(load15);
+        const qtdNucleos = Number(nucleos);
+        if (Number.isNaN(v1) || Number.isNaN(qtdNucleos) || qtdNucleos <= 0) return;
+
+        document.getElementById("valor-kpi-load-1").textContent = v1.toFixed(2);
+        document.getElementById("valor-kpi-load-5").textContent = !Number.isNaN(v5) ? v5.toFixed(2) : "--";
+        document.getElementById("valor-kpi-load-15").textContent = !Number.isNaN(v15) ? v15.toFixed(2) : "--";
+        document.getElementById("valor-kpi-load-nucleos").textContent = qtdNucleos;
+        document.getElementById("valor-nucleos").textContent = qtdNucleos;
+        atualizarStatusEtiqueta("status-kpi-load", v1, qtdNucleos - 2.0, qtdNucleos);
+    }
+
+    function formatarHorarioLoad(diaHora) {
+        const data = diaHora ? new Date(diaHora) : new Date();
+        const opcoes = { hour: "2-digit", minute: "2-digit", hour12: false };
+        if (Number.isNaN(data.getTime())) {
+            return new Date().toLocaleTimeString("pt-BR", opcoes);
+        }
+        return data.toLocaleTimeString("pt-BR", opcoes);
+    }
+
+    function atualizarGraficoHistoricoLoad(dados) {
+        if (!graficoHistoricoLoad || !dados) return;
+
+        const l1 = Number(dados.load_1);
+        const l5 = Number(dados.load_5);
+        const l15 = Number(dados.load_15);
+        const cap = Number(dados.nucleos);
+
+        if (
+            dados.load_1 === null || dados.load_1 === undefined || Number.isNaN(l1) ||
+            dados.load_5 === null || dados.load_5 === undefined || Number.isNaN(l5) ||
+            dados.load_15 === null || dados.load_15 === undefined || Number.isNaN(l15) ||
+            dados.nucleos === null || dados.nucleos === undefined || Number.isNaN(cap) || cap <= 0
+        ) {
+            return;
+        }
+
+        const labelHorario = formatarHorarioLoad(dados.dia_hora_atual);
+        const labels = graficoHistoricoLoad.data.labels;
+        const datasets = graficoHistoricoLoad.data.datasets;
+
+        if (labels.length > 0 && labels[labels.length - 1] === labelHorario) {
+            return;
+        }
+
+        labels.push(labelHorario);
+        datasets[0].data.push(l1);
+        datasets[1].data.push(l5);
+        datasets[2].data.push(l15);
+        datasets[3].data.push(cap);
+
+        while (labels.length > MAX_PONTOS_HISTORICO_LOAD) {
+            labels.shift();
+            datasets[0].data.shift();
+            datasets[1].data.shift();
+            datasets[2].data.shift();
+            datasets[3].data.shift();
+        }
+
+        graficoHistoricoLoad.update();
+    }
+
+    async function carregarLoadAverage() {
+        const idMaquina = sessionStorage.ID_MAQUINA;
+        if (!idMaquina) {
+            console.warn("ID_MAQUINA não encontrado no sessionStorage. Consulta de Load Average ignorada.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/dashCPU/load-average/${idMaquina}`);
+            if (!response.ok) {
+                throw new Error(`Erro HTTP ${response.status} ao buscar Load Average.`);
+            }
+
+            const dados = await response.json();
+            if (dados.load_1 === null || dados.load_1 === undefined || Number.isNaN(Number(dados.load_1)) ||
+                dados.nucleos === null || dados.nucleos === undefined || Number.isNaN(Number(dados.nucleos))) {
+                throw new Error("Valores de Load Average ou núcleos inválidos na resposta.");
+            }
+
+            atualizarCardLoadAverage(dados.load_1, dados.load_5, dados.load_15, dados.nucleos);
+            atualizarGraficoHistoricoLoad(dados);
+        } catch (erro) {
+            console.error("Falha ao carregar Load Average:", erro);
+        }
+    }
+
+    function atualizarDadosTempoReal() {
+        carregarUsoPorCore();
+        carregarIowait();
+        carregarLoadAverage();
+    }
+
+    async function carregarHistoricoLoadInicial() {
+        const idMaquina = sessionStorage.ID_MAQUINA;
+        if (!idMaquina || !graficoHistoricoLoad) return;
+
+        try {
+            const response = await fetch(`/dashCPU/load-average/historico/${idMaquina}`);
+            if (!response.ok) {
+                throw new Error(`Erro HTTP ${response.status} ao buscar histórico de Load Average.`);
+            }
+
+            const dados = await response.json();
+            if (!Array.isArray(dados.historico) || dados.historico.length === 0) return;
+
+            const cap = Number(dados.nucleos);
+            if (Number.isNaN(cap) || cap <= 0) return;
+
+            const pontosValidos = dados.historico
+                .filter(item =>
+                    item &&
+                    item.horario &&
+                    item.load_1 !== null && item.load_1 !== undefined && !Number.isNaN(Number(item.load_1)) &&
+                    item.load_5 !== null && item.load_5 !== undefined && !Number.isNaN(Number(item.load_5)) &&
+                    item.load_15 !== null && item.load_15 !== undefined && !Number.isNaN(Number(item.load_15))
+                )
+                .slice(-MAX_PONTOS_HISTORICO_LOAD);
+
+            if (pontosValidos.length === 0) return;
+
+            graficoHistoricoLoad.data.labels = pontosValidos.map(item => item.horario);
+            graficoHistoricoLoad.data.datasets[0].data = pontosValidos.map(item => Number(item.load_1));
+            graficoHistoricoLoad.data.datasets[1].data = pontosValidos.map(item => Number(item.load_5));
+            graficoHistoricoLoad.data.datasets[2].data = pontosValidos.map(item => Number(item.load_15));
+            graficoHistoricoLoad.data.datasets[3].data = pontosValidos.map(() => cap);
+            graficoHistoricoLoad.update();
+        } catch (erro) {
+            console.error("Falha ao carregar histórico inicial de Load Average:", erro);
+        }
+    }
+
+    function inicializarDashboardGargalos() {
+        const idMaquina = sessionStorage.ID_MAQUINA || "01";
+        document.getElementById("titulo-maquina").textContent = `Visão Aprofundada da CPU - Máquina ${idMaquina}`;
+        document.getElementById("breadcrumb-servidor").textContent = `Monitoramento do Servidor (Máquina ${idMaquina})`;
+        criarGraficoCoresCPU();
+        criarGraficoHistoricoLoad();
+
+        carregarHistoricoLoadInicial();
+        atualizarDadosTempoReal();
+        if (intervaloCoresCPU) {
+            clearInterval(intervaloCoresCPU);
+        }
+        intervaloCoresCPU = setInterval(atualizarDadosTempoReal, 10000);
+    }
+
+    function criarGraficoCoresCPU() {
+        const ctx = document.getElementById("grafico-cores-cpu").getContext("2d");
+        graficoCoresCPU = new Chart(ctx, {
+            type: "bar",
+            data: { labels: [], datasets: [{
+                label: "Uso por core (%)", data: [],
+                backgroundColor: [], borderRadius: 5, borderSkipped: false
+            }] },
+            options: {
+                responsive:true, maintainAspectRatio:false,
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:context=>`${context.parsed.y}% de uso`}}},
+                scales:{
+                    y:{min:0,max:100,ticks:{callback:value=>`${value}%`,color:"#94A3B8"},grid:{color:"#F1F5F9"}},
+                    x:{ticks:{color:"#64748B"},grid:{display:false}}
+                }
+            }
+        });
+    }
+
+    function criarGraficoHistoricoLoad() {
+        const ctx = document.getElementById("grafico-load-historico").getContext("2d");
+        graficoHistoricoLoad = new Chart(ctx, {
+            type:"line",
+            data:{labels:[],datasets:[
+                {label:"Load 1 min",data:[],borderColor:"#1D4ED8",backgroundColor:"transparent",tension:0.3,borderWidth:2,pointRadius:2},
+                {label:"Load 5 min",data:[],borderColor:"#60A5FA",backgroundColor:"transparent",tension:0.3,borderWidth:2,pointRadius:2},
+                {label:"Load 15 min",data:[],borderColor:"#93C5FD",backgroundColor:"transparent",tension:0.3,borderWidth:2,pointRadius:2},
+                {label:"Capacidade (núcleos)",data:[],borderColor:"#64748B",backgroundColor:"transparent",borderDash:[6,5],tension:0,borderWidth:2,pointRadius:0}
+            ]},
+            options:{
+                responsive:true,maintainAspectRatio:false,
+                plugins:{legend:{display:false}},
+                scales:{
+                    y:{beginAtZero:true,ticks:{color:"#94A3B8"},grid:{color:"#F1F5F9"},title:{display:true,text:"Load Average"}},
+                    x:{ticks:{color:"#94A3B8"},grid:{display:false}}
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

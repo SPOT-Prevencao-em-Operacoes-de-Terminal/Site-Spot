@@ -28,6 +28,7 @@ var alertasRouter = require("./src/routes/alertas");
 var historicoRouter = require("./src/routes/historico");
 var relatorioRouter = require("./src/routes/relatorio");
 var eficienciaRouter = require("./src/routes/eficiencia");
+var dashCPURouter = require("./src/routes/dashCPURoute");
 
 
 app.use(express.json());
@@ -49,6 +50,7 @@ app.use("/alertas", alertasRouter);
 app.use("/historico", historicoRouter);
 app.use("/relatorio", relatorioRouter);
 app.use("/eficiencia", eficienciaRouter);
+app.use("/dashCPU", dashCPURouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

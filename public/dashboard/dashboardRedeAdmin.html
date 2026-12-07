@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT | Rede</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dashboardRede.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sessao.js" defer></script>
+    <script src="../js/dashboardRede.js" defer></script>
+</head>
+
+<body class="pagina-rede" onload="validarSessao()">
+    <div class="layout-aplicacao">
+
+        <aside class="barra-lateral">
+            <div class="area-marca">
+                <img src="../assets/icon/logo-branca.png" alt="Logo SPOT" class="imagem-logo">
+            </div>
+
+            <nav class="menu-lateral" id="menu-lateral-rede">
+                <a href="cardsAdmin.html" class="item-menu" id="link-servidores-rede">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Servidores</span>
+                </a>
+
+                <a href="eficiencia.html" class="item-menu">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Eficiência dos Recursos</span>
+                </a>
+
+                <a href="dashHistorica.html" class="item-menu" id="link-historico-rede" data-admin-only>
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Análise Histórica</span>
+                </a>
+
+                <a href="#" class="item-menu">
+                    <i class="fa-solid fa-server"></i>
+                    <span>Cadastrar Nova Máquina</span>
+                </a>
+
+                <a href="info_contato_admin.html" class="item-menu" id="link-contato-rede">
+                    <i class="fa-solid fa-address-book"></i>
+                    <span>Informações de Contato</span>
+                </a>
+
+                <a href="cadastroUser.html" class="item-menu" id="link-cadastro-usuario-rede" data-admin-only>
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Cadastrar Novo Usuário</span>
+                </a>
+            </nav>
+
+            <div class="rodape-lateral">
+                <div class="linha-rodape"></div>
+                <p>
+                    Encontrou alguma irregularidade?
+                    <a href="https://spotsystemmonitoring.atlassian.net/jira/software/form/f4f1029a-17f9-4b6a-bf14-4c41de5b8d0c"
+                        target="_blank" rel="noopener" style="color: #D1D5DB;">
+                        Clique aqui
+                    </a>
+                    e informe nossa equipe.
+                </p>
+            </div>
+        </aside>
+
+        <main class="conteudo-principal">
+
+            <header class="cabecalho-superior">
+                <nav class="navegacao-cabecalho navegacao-breadcrumb" aria-label="Navegação estrutural">
+                    <a href="cardsAdmin.html" class="aba-navegacao" id="link-visao-geral-rede">
+                        <i class="fa-solid fa-server"></i>
+                        <span>Visão Geral dos Servidores</span>
+                    </a>
+
+                    <span class="aba-navegacao separador-breadcrumb" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+
+                    <a href="dashboardAdmin.html" class="aba-navegacao" id="link-voltar-servidor-rede">
+                        <i class="fa-solid fa-desktop"></i>
+                        <span id="breadcrumb-servidor-rede">Monitoramento do Servidor</span>
+                    </a>
+
+                    <span class="aba-navegacao separador-breadcrumb" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+
+                    <a href="#" class="aba-navegacao activa" aria-current="page">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <span>Rede</span>
+                    </a>
+                </nav>
+
+                <div class="perfil-usuario">
+                    <div class="avatar-usuario">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <span class="nome-usuario">
+                        Olá, <strong id="b_usuario">User</strong>
+                    </span>
+
+                    <div class="menu-dropdown-usuario" id="menu-dropdown-usuario">
+                        <a href="../login.html" class="item-dropdown-logout" onclick="limparSessao()">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="corpo-painel corpo-painel-rede">
+
+                <div class="cabecalho-dashboard cabecalho-dashboard-rede">
+                    <div>
+                        <h2 id="titulo-maquina-rede">Monitoramento de Rede · Máquina --</h2>
+                        <p class="rede-subtitulo">
+                            Leituras atuais e limites configurados para este servidor.
+                        </p>
+                    </div>
+
+                    <button type="button" class="btn-ver-todos" onclick="abrirResumoRede()">
+                        <i class="fa-solid fa-list"></i>
+                        Resumo da interface
+                    </button>
+                </div>
+
+                <section class="rede-grade-kpis" aria-label="Indicadores de rede">
+
+                    <article class="cartao-metrica cartao-metrica-rede">
+                        <div class="topo-cartao-metrica">
+                            <div class="info-titulo-metrica">
+                                <i class="fa-solid fa-network-wired icone-metrica"></i>
+                                <span>Tráfego total</span>
+                            </div>
+                            <span class="etiqueta-estado etiqueta-normal" id="status-rede-trafego">
+                                Aguardando
+                            </span>
+                        </div>
+                        <div class="valor-metrica-destaque" id="valor-rede-trafego">--</div>
+                        <div class="fundo-barra-progresso">
+                            <div class="preenchimento-barra-progresso" id="barra-rede-trafego" style="width: 0%;"></div>
+                        </div>
+                        <p class="rede-limite" id="limite-rede-trafego">Limite: --</p>
+                    </article>
+
+                    <article class="cartao-metrica cartao-metrica-rede">
+                        <div class="topo-cartao-metrica">
+                            <div class="info-titulo-metrica">
+                                <i class="fa-solid fa-arrow-down icone-metrica"></i>
+                                <span>Download</span>
+                            </div>
+                            <span class="etiqueta-estado etiqueta-normal" id="status-rede-download">
+                                Aguardando
+                            </span>
+                        </div>
+                        <div class="valor-metrica-destaque" id="valor-rede-download">--</div>
+                        <div class="fundo-barra-progresso">
+                            <div class="preenchimento-barra-progresso" id="barra-rede-download" style="width: 0%;"></div>
+                        </div>
+                        <p class="rede-limite" id="limite-rede-download">Limite: --</p>
+                    </article>
+
+                    <article class="cartao-metrica cartao-metrica-rede">
+                        <div class="topo-cartao-metrica">
+                            <div class="info-titulo-metrica">
+                                <i class="fa-solid fa-arrow-up icone-metrica"></i>
+                                <span>Upload</span>
+                            </div>
+                            <span class="etiqueta-estado etiqueta-normal" id="status-rede-upload">
+                                Aguardando
+                            </span>
+                        </div>
+                        <div class="valor-metrica-destaque" id="valor-rede-upload">--</div>
+                        <div class="fundo-barra-progresso">
+                            <div class="preenchimento-barra-progresso" id="barra-rede-upload" style="width: 0%;"></div>
+                        </div>
+                        <p class="rede-limite" id="limite-rede-upload">Limite: --</p>
+                    </article>
+
+                    <article class="cartao-metrica cartao-metrica-rede cartao-qualidade-rede">
+                        <div class="topo-cartao-metrica">
+                            <div class="info-titulo-metrica">
+                                <i class="fa-solid fa-signal icone-metrica"></i>
+                                <span>Qualidade da conexão</span>
+                            </div>
+                            <div class="container-etiqueta">
+                                <span class="etiqueta-estado etiqueta-atencao" id="status-rede-qualidade">
+                                    Aguardando
+                                </span>
+                                <div class="painel-tooltip-parametros" id="tooltip-rede-qualidade"></div>
+                            </div>
+                        </div>
+
+                        <div class="rede-medida-qualidade">
+                            <div class="rede-medida-qualidade-cabecalho">
+                                <span><i class="fa-solid fa-repeat"></i> Retransmissões TCP</span>
+                                <strong id="valor-rede-retransmissoes">--</strong>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-rede-retransmissoes" style="width: 0%;"></div>
+                            </div>
+                            <p class="rede-limite" id="limite-rede-retransmissoes">Limite: --</p>
+                        </div>
+
+                        <div class="rede-medida-qualidade">
+                            <div class="rede-medida-qualidade-cabecalho">
+                                <span><i class="fa-solid fa-box-open"></i> Pacotes descartados</span>
+                                <strong id="valor-rede-descartados">--</strong>
+                            </div>
+                            <div class="fundo-barra-progresso">
+                                <div class="preenchimento-barra-progresso" id="barra-rede-descartados" style="width: 0%;"></div>
+                            </div>
+                            <p class="rede-limite" id="limite-rede-descartados">Limite: --</p>
+                        </div>
+                    </article>
+
+                </section>
+
+                <section class="rede-grade-conteudo">
+
+                    <div class="cartao-painel-principal rede-painel-grafico">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <h3>Download e upload ao longo do tempo</h3>
+                            </div>
+
+                            <div class="legenda-grafico">
+                                <span>
+                                    <span class="ponto-legenda ponto-rede-download"></span>
+                                    Download
+                                </span>
+                                <span>
+                                    <span class="ponto-legenda ponto-rede-upload"></span>
+                                    Upload
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="area-grafico area-grafico-rede">
+                            <canvas id="graficoRede"></canvas>
+                        </div>
+
+                        <div class="rede-analise-grafico" aria-label="Resumo estatístico do tráfego">
+                            <article class="rede-destaque-periodo">
+                                <span class="rede-destaque-titulo"><span class="ponto-legenda ponto-rede-download"></span> Pico de download</span>
+                                <strong id="pico-download-rede">--</strong>
+                                <small id="horario-pico-download-rede">Horário: --</small>
+                                <span class="rede-media-periodo">Média: <b id="media-download-rede">--</b></span>
+                                <span class="rede-uso-limite" id="uso-limite-download-rede">Limite: --</span>
+                            </article>
+                            <article class="rede-destaque-periodo">
+                                <span class="rede-destaque-titulo"><span class="ponto-legenda ponto-rede-upload"></span> Pico de upload</span>
+                                <strong id="pico-upload-rede">--</strong>
+                                <small id="horario-pico-upload-rede">Horário: --</small>
+                                <span class="rede-media-periodo">Média: <b id="media-upload-rede">--</b></span>
+                                <span class="rede-uso-limite" id="uso-limite-upload-rede">Limite: --</span>
+                            </article>
+                            <p class="rede-periodo-analise" id="periodo-analise-rede">Resumo calculado a partir das leituras exibidas no gráfico.</p>
+                        </div>
+                    </div>
+
+                    <div class="cartao-painel-secundario rede-painel-alertas">
+                        <div class="cabecalho-painel-item">
+                            <div class="titulo-painel-item">
+                                <i class="fa-regular fa-bell"></i>
+                                <h3>Alertas de Rede</h3>
+                            </div>
+
+                            <button type="button" class="btn-ver-todos" onclick="abrirAlertasRede()">
+                                Ver todos
+                            </button>
+                        </div>
+
+                        <div class="lista-alertas-historico" id="lista-alertas-rede">
+                            <p>Os alertas de Rede serão carregados aqui.</p>
+                        </div>
+                    </div>
+
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modal-resumo-rede">
+        <div class="modal-container">
+            <div class="modal-cabecalho">
+                <div class="titulo-modal">
+                    <i class="fa-solid fa-list"></i>
+                    <h3>Resumo da interface</h3>
+                </div>
+
+                <button type="button" class="btn-fechar-modal" onclick="fecharModalRede('modal-resumo-rede')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-corpo">
+                <p class="rede-modal-descricao">
+                    Leituras retornadas pelo coletor Java, com unidade, limite e horário por métrica. A API atual não retorna nome, estado nem velocidade negociada da interface.
+                </p>
+
+                <p class="rede-horario-resumo" id="horario-resumo-rede">Últimas coletas: aguardando dados.</p>
+
+                <div class="tabela-rede-responsiva">
+                    <table class="tabela-rede">
+                        <thead>
+                            <tr>
+                                <th>Métrica</th>
+                                <th>Leitura</th>
+                                <th>Unidade</th>
+                                <th>Limite</th>
+                                <th>Coletado às</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-resumo-rede"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-alertas-rede">
+        <div class="modal-container">
+            <div class="modal-cabecalho">
+                <div class="titulo-modal">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>Histórico de Alertas de Rede</h3>
+                </div>
+
+                <button type="button" class="btn-fechar-modal" onclick="fecharModalRede('modal-alertas-rede')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-corpo" id="conteudo-modal-alertas-rede"></div>
+        </div>
+    </div>
+</body>
+
+</html>

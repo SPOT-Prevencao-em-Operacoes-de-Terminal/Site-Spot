@@ -1,0 +1,129 @@
+/* Estilos exclusivos da dashboard de Rede. */
+.pagina-rede .rede-grade-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pagina-rede .cartao-qualidade-rede {
+    gap: 8px;
+}
+
+.pagina-rede .rede-medida-qualidade {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 7px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.pagina-rede .rede-medida-qualidade-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+.pagina-rede .rede-medida-qualidade-cabecalho span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pagina-rede .rede-medida-qualidade-cabecalho i {
+    color: var(--azul-escuro);
+}
+
+.pagina-rede .rede-medida-qualidade-cabecalho strong {
+    color: var(--texto-principal);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.pagina-rede .rede-medida-qualidade .fundo-barra-progresso {
+    height: 6px;
+    margin: 0;
+}
+
+.pagina-rede .rede-medida-qualidade .rede-limite {
+    margin: 0;
+}
+
+.pagina-rede .rede-analise-grafico {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.pagina-rede .rede-destaque-periodo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.pagina-rede .rede-destaque-titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+.pagina-rede .rede-destaque-titulo .ponto-legenda {
+    width: 8px;
+    height: 8px;
+    margin: 0;
+}
+
+.pagina-rede .rede-destaque-periodo > strong {
+    color: var(--azul-escuro);
+    font-size: 18px;
+}
+
+.pagina-rede .rede-destaque-periodo small,
+.pagina-rede .rede-media-periodo,
+.pagina-rede .rede-uso-limite {
+    color: var(--texto-suave);
+    font-size: 10px;
+}
+
+.pagina-rede .rede-media-periodo b {
+    color: var(--texto-principal);
+    font-weight: 600;
+}
+
+.pagina-rede .rede-periodo-analise {
+    grid-column: 1 / -1;
+    color: var(--texto-suave);
+    font-size: 10px;
+}
+
+.pagina-rede .rede-horario-resumo {
+    margin: 0 0 10px;
+    color: var(--azul-escuro);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 1300px) {
+    .pagina-rede .rede-grade-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .pagina-rede .rede-grade-kpis,
+    .pagina-rede .rede-analise-grafico {
+        grid-template-columns: 1fr;
+    }
+
+    .pagina-rede .rede-periodo-analise {
+        grid-column: auto;
+    }
+}

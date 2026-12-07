@@ -56,10 +56,30 @@ function abrirDetalhesRam() {
     }
     window.location.href = "dashboardRam.html";
 }
- 
+
 async function ciclo() {
     await atualizarTempoReal();
     await carregarAlertas();
+}
+
+//BOTÃO REDE PARA DESHBOARD
+function abrirDetalhesRede() {
+    const id = idMaquina || sessionStorage.ID_MAQUINA;
+
+    if (!id) {
+        return;
+    }
+
+    const perfil = window.location.pathname
+        .toLowerCase()
+        .includes("dashboarduser")
+        ? "user"
+        : "admin";
+
+    sessionStorage.ID_MAQUINA = id;
+
+    window.location.href =
+        `dashboardRede.html?idServidor=${encodeURIComponent(id)}&perfil=${perfil}`;
 }
  
 // O Java mede tráfego (MB/s), não latência

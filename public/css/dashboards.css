@@ -2061,3 +2061,199 @@ body {
         min-height: 175px;
     }
 }
+
+/*----------ACRESENTANDO*/
+/* Estilos adicionais da dashboard de Rede */
+.pagina-rede .corpo-painel-rede {
+    padding: 20px 28px;
+}
+
+.pagina-rede .cabecalho-dashboard-rede {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.pagina-rede .cabecalho-dashboard-rede h2 {
+    color: var(--azul-escuro);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.pagina-rede .rede-subtitulo {
+    margin-top: 5px;
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.pagina-rede .cabecalho-dashboard-rede .btn-ver-todos {
+    flex-shrink: 0;
+}
+
+.pagina-rede .rede-grade-kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.pagina-rede .cartao-metrica-rede {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+}
+
+.pagina-rede .cartao-metrica-rede .topo-cartao-metrica {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pagina-rede .cartao-metrica-rede .info-titulo-metrica {
+    min-width: 0;
+}
+
+.pagina-rede .cartao-metrica-rede .info-titulo-metrica span {
+    font-size: 12px;
+}
+
+.pagina-rede .cartao-metrica-rede .valor-metrica-destaque {
+    overflow-wrap: anywhere;
+    font-size: 23px;
+}
+
+.pagina-rede .cartao-metrica-rede .etiqueta-estado {
+    flex-shrink: 0;
+    font-size: 10px;
+}
+
+.pagina-rede .rede-limite {
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+.pagina-rede .rede-grade-conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.pagina-rede .rede-painel-grafico,
+.pagina-rede .rede-painel-alertas {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 16px 18px;
+}
+
+.pagina-rede .rede-painel-grafico .cabecalho-painel-item,
+.pagina-rede .rede-painel-alertas .cabecalho-painel-item {
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.pagina-rede .area-grafico-rede {
+    height: 300px;
+    min-height: 240px;
+}
+
+.pagina-rede .ponto-rede-download {
+    background-color: #3B82F6;
+}
+
+.pagina-rede .ponto-rede-upload {
+    background-color: #10B981;
+}
+
+.pagina-rede .rede-painel-alertas .lista-alertas-historico {
+    display: flex;
+    max-height: 300px;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.pagina-rede .rede-painel-alertas .lista-alertas-historico > p {
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.pagina-rede .rede-modal-descricao {
+    margin-bottom: 12px;
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.pagina-rede .tabela-rede-responsiva {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pagina-rede .tabela-rede {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--texto-principal);
+    font-size: 12px;
+}
+
+.pagina-rede .tabela-rede th,
+.pagina-rede .tabela-rede td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--cor-borda);
+    text-align: left;
+}
+
+.pagina-rede .tabela-rede th {
+    color: var(--texto-suave);
+    font-weight: 600;
+}
+
+@media (max-width: 1300px) {
+    .pagina-rede .rede-grade-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+    .pagina-rede .rede-grade-conteudo {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .pagina-rede .corpo-painel-rede {
+        padding: 20px 16px;
+    }
+
+    .pagina-rede .cabecalho-dashboard-rede {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pagina-rede .rede-grade-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pagina-rede .rede-painel-grafico,
+    .pagina-rede .rede-painel-alertas {
+        padding: 14px;
+    }
+
+    .pagina-rede .area-grafico-rede {
+        height: 260px;
+    }
+}
+
+@media (max-width: 420px) {
+    .pagina-rede .rede-grade-kpis {
+        grid-template-columns: 1fr;
+    }
+}

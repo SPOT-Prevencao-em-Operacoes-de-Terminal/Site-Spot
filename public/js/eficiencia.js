@@ -6,7 +6,6 @@ let servidoresCadastrados = [];
 let selecionado = null;
 let recursoSelecionado = null;
 let classificacaoFiltro = 'TODAS';
-let ordenacao = 'criticidade';
 let graficoTendencia = null;
 let graficoComparacao = null;
 let requisicaoGrafico = 0;
@@ -49,7 +48,6 @@ function inicializarEficiencia() {
     carregar();
 }
 function mudarClassificacao(valor) { classificacaoFiltro = valor; atualizarResumoKpis(); desenharResumo(); }
-function mudarOrdenacao(valor) { ordenacao = valor; desenharResumo(); }
 async function carregar() {
     const aviso = document.getElementById('aviso-eficiencia');
     aviso.classList.remove('visivel');
@@ -134,11 +132,9 @@ function servidoresPorOrigem() { return servidores; }
 function servidoresFiltrados() {
     const porOrigem = servidoresPorOrigem();
     const filtrados = classificacaoFiltro === 'TODAS' ? porOrigem : porOrigem.filter(servidor => servidor.estado === classificacaoFiltro);
-    return [...filtrados].sort((a, b) => {
-        if (ordenacao === 'consumo') return b.maiorRelativo - a.maiorRelativo || a.nome.localeCompare(b.nome);
-        return (b.pressao - a.pressao) || (b.prioridade - a.prioridade) || (b.excedencia - a.excedencia)
-            || (b.baixa - a.baixa) || b.maiorRelativo - a.maiorRelativo || a.nome.localeCompare(b.nome);
-    });
+    return [...filtrados].sort((a, b) => (b.pressao - a.pressao) || (b.prioridade - a.prioridade)
+        || (b.excedencia - a.excedencia) || (b.baixa - a.baixa)
+        || b.maiorRelativo - a.maiorRelativo || a.nome.localeCompare(b.nome));
 }
 function classeEstado(estado) { return estado === 'verificar' ? 'excedencia' : estado; }
 function rotuloEstado(estado) { return ({ pressao: 'Sobrecarga', verificar: 'Atenção', baixa: 'Ocioso', adequado: 'Normal' })[estado]; }
@@ -606,7 +602,6 @@ async function gerarRelatorio() {
 
 window.inicializarEficiencia = inicializarEficiencia;
 window.mudarClassificacao = mudarClassificacao;
-window.mudarOrdenacao = mudarOrdenacao;
 window.selecionarServidor = selecionarServidor;
 window.selecionarRecurso = selecionarRecurso;
 window.abrirRecomendacoes = abrirRecomendacoes;

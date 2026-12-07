@@ -30,8 +30,6 @@
     <main class="conteudo-principal">
         <header class="cabecalho-superior">
             <nav class="navegacao-cabecalho" aria-label="Navegação da dashboard">
-                <a href="cardsAdmin.html" class="aba-navegacao"><i class="fa-solid fa-server"></i><span>Visão Geral dos Servidores</span></a>
-                <a href="dashHistorica.html" class="aba-navegacao"><i class="fa-solid fa-chart-line"></i><span>Análise Histórica</span></a>
                 <a href="eficiencia.html" class="aba-navegacao activa" aria-current="page"><i class="fa-solid fa-gauge-high"></i><span>Eficiência dos Recursos</span></a>
             </nav>
             <div class="perfil-usuario"><div class="avatar-usuario"><i class="fa-solid fa-user"></i></div><span class="nome-usuario">Olá, <strong id="b_usuario">User</strong></span>
@@ -59,11 +57,6 @@
                             <label class="ef-filtro">Situação
                                 <select id="filtro-classificacao" onchange="mudarClassificacao(this.value)">
                                     <option value="TODAS">Todas</option><option value="pressao">Sobrecarga</option><option value="verificar">Atenção</option><option value="baixa">Ocioso</option><option value="adequado">Normal</option>
-                                </select>
-                            </label>
-                            <label class="ef-filtro">Ordenar
-                                <select id="ordenacao-servidores" onchange="mudarOrdenacao(this.value)">
-                                    <option value="criticidade">Criticidade</option><option value="consumo">Maior média</option>
                                 </select>
                             </label>
                             <button id="abrir-comparacao" class="ef-botao-recomendacoes ef-botao-comparacao" onclick="abrirComparacao()"><i class="fa-solid fa-chart-bar"></i> Comparar servidores</button>
